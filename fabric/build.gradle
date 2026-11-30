@@ -21,7 +21,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 
-    implementation "curse.maven:cinematic-interactions-1743441:9345442"
+    // Cinematic Interactions (optional: recipe sync for its table previews; see mixin/compat)
+    compileOnly "curse.maven:cinematic-interactions-1743441:9345442"
+    localRuntime "curse.maven:cinematic-interactions-1743441:9345442"
 }
 
 loom {
