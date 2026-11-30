@@ -6,7 +6,8 @@
   "mixins": [
     "ItemStackFabricMixin",
     "LootTableMixin",
-    "MappedRegistryAliasMixin"
+    "MappedRegistryAliasMixin",
+    "compat.CinematicRecipeSyncMixin"
   ],
   "client": [],
   "mixinextras": {
