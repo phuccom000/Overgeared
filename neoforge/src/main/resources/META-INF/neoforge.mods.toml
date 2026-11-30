@@ -39,6 +39,14 @@ versionRange = "[2.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# ModJS runs startup scripts in its constructor; Overgeared reads them when it loads the anvil tiers in its own.
+[[dependencies.${ mod_id }]]
+modId = "modjs"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
 [[mixins]]
 config = "overgeared.mixins.json"
 

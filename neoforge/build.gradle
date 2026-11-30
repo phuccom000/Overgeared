@@ -66,6 +66,14 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // ModJS (optional: recipe helpers and anvil tiers from scripts; see compat/modjs). Not on a Maven repo,
+    // so it comes from CurseForge. ModJS bundles Rhino at runtime; the API is only needed to compile.
+    compileOnly "curse.maven:modjs-${modjs_project_id}:${modjs_file_id}"
+    compileOnly "org.mozilla:rhino:${modjs_rhino_version}"
+    if (project.hasProperty('withModJS')) {
+        localRuntime "curse.maven:modjs-${modjs_project_id}:${modjs_file_id}"
+    }
 }
 
 publishing {

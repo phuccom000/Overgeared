@@ -127,7 +127,9 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public void modifyAnvilTiers(java.util.List<net.stirdrem.overgeared.AnvilTier.Definition> tiers) {
-        // KubeJS has no 26.3 build yet, so its anvil-tier hook (compat/kubejs) is not compiled.
-        // Restore the call to OvergearedKubeJSPlugin.modifyAnvilTiers(tiers) once it does.
+        // KubeJS has no 26.3 build yet, so its anvil-tier hook (compat/kubejs) is not compiled; ModJS stands in for it.
+        if (net.neoforged.fml.ModList.get().isLoaded(net.stirdrem.overgeared.compat.modjs.OvergearedModJS.MOD_ID)) {
+            net.stirdrem.overgeared.compat.modjs.OvergearedModJS.modifyAnvilTiers(tiers);
+        }
     }
 }

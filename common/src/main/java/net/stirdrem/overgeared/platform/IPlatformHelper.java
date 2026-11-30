@@ -69,7 +69,7 @@ public interface IPlatformHelper {
 
     /**
      * Lets other mods change the anvil tiers read from config before they are registered
-     * (KubeJS startup scripts on NeoForge). The list may be edited in place.
+     * (KubeJS or ModJS startup scripts on NeoForge). The list may be edited in place.
      */
     default void modifyAnvilTiers(java.util.List<net.stirdrem.overgeared.AnvilTier.Definition> tiers) {
     }
