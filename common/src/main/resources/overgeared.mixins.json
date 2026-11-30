@@ -3,7 +3,12 @@
   "package": "net.stirdrem.overgeared.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "client": [],
+  "client": [
+    "CuboidItemModelWrapperMixin",
+    "ItemFeatureRendererMixin",
+    "ItemFeatureRendererSubmitMixin",
+    "LayerRenderStateMixin"
+  ],
   "mixins": [
     "BrewingStandBlockEntityMixin",
     "ContainerCoolingMixin",
