@@ -193,16 +193,6 @@ public class OvergearedConfigScreen extends Screen {
                 () -> (double) getInt("Arrow Fletching Settings.maxPotionTipping"),
                 v -> setInt("Arrow Fletching Settings.maxPotionTipping", v.intValue()), true
         ));
-        configList.addConfigEntry(new ManualInputEntry(
-                "How many uses the Stone Anvil has. Set 0 to disable",
-                () -> (double) getInt("Stone Smithing Anvil.max_uses"),
-                v -> setInt("Stone Smithing Anvil.max_uses", v.intValue()),
-                true));
-        configList.addConfigEntry(new BooleanEntry(
-                "Enable the Stone Anvil to turn into Cobblestone after falling",
-                () -> getBoolean("Stone Smithing Anvil.enableAnvilToStone"),
-                v -> setBoolean("Stone Smithing Anvil.enableAnvilToStone", v)
-        ));
         configList.addConfigEntry(new IntEntry(
                 "Max distance from the anvil until minigame resets",
                 () -> getInt("Minigame Common Settings.maxAnvilDistance"),
@@ -970,7 +960,6 @@ public class OvergearedConfigScreen extends Screen {
         setInt("Loot Quality.weightMasterQuality", 1);
         setInt("Arrow Fletching Settings.maxPotionTipping", 8);
         setInt("Minigame Common Settings.maxAnvilDistance", 100);
-        setInt("Stone Smithing Anvil.max_uses", 64);
         setInt("Heated Items.heatedItemCooldownTicks", 1200);
         setInt("Blueprint & Tool Types.poorMaxUse", 5);
         setInt("Blueprint & Tool Types.wellMaxUse", 10);

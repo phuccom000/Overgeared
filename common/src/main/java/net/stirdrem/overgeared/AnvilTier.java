@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -7,6 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -19,11 +21,14 @@ import java.util.Map;
 /**
  * A smithing anvil tier, read from {@code config/overgeared-anvil-tiers.json} (and KubeJS on NeoForge), lowest first.
  * Each tier gets its own {@code overgeared:<id>_smithing_anvil} block. The {@code stone} and {@code iron} tiers
- * always exist; stone keeps its own fragile anvil block.
+ * always exist.
  */
 public final class AnvilTier implements StringRepresentable {
     public static final String STONE_ID = "stone";
     public static final String IRON_ID = "iron";
+    /** Defaults of the stone tier. */
+    public static final int STONE_MAX_USES = 64;
+    public static final ResourceLocation STONE_FALL_BLOCK = ResourceLocation.withDefaultNamespace("cobblestone");
 
     private static final Map<String, AnvilTier> BY_NAME = new LinkedHashMap<>();
     private static List<AnvilTier> all = List.of();
@@ -36,9 +41,13 @@ public final class AnvilTier implements StringRepresentable {
     private final TagKey<Item> hammerTag;
     private final TagKey<Block> baseTag;
     private final boolean blueprint;
+    private final int maxUses;
+    @Nullable
+    private final ResourceLocation fallBlock;
 
     private AnvilTier(String id, int order, List<String> aliases, boolean enabled,
-                      TagKey<Item> hammerTag, TagKey<Block> baseTag, boolean blueprint) {
+                      TagKey<Item> hammerTag, TagKey<Block> baseTag, boolean blueprint,
+                      int maxUses, @Nullable ResourceLocation fallBlock) {
         this.id = id;
         this.order = order;
         this.aliases = List.copyOf(aliases);
@@ -46,6 +55,8 @@ public final class AnvilTier implements StringRepresentable {
         this.hammerTag = hammerTag;
         this.baseTag = baseTag;
         this.blueprint = blueprint;
+        this.maxUses = maxUses;
+        this.fallBlock = fallBlock;
     }
 
     /** Sets the configured tiers, lowest first. Called once before registration. */
@@ -61,7 +72,7 @@ public final class AnvilTier implements StringRepresentable {
             AnvilTier tier = new AnvilTier(def.id, order++, def.aliases, def.enabled,
                     TagKey.create(Registries.ITEM, def.hammerTag != null ? def.hammerTag : OvergearedMod.loc(def.id + "_smithing_hammers")),
                     TagKey.create(Registries.BLOCK, def.baseTag != null ? def.baseTag : OvergearedMod.loc(def.id + "_anvil_bases")),
-                    def.blueprint);
+                    def.blueprint, Math.max(0, def.maxUses), def.fallBlock);
             tiers.add(tier);
             BY_NAME.put(tier.id, tier);
             for (String alias : tier.aliases) {
@@ -136,6 +147,22 @@ public final class AnvilTier implements StringRepresentable {
         return blueprint;
     }
 
+    /** Crafts before the anvil breaks; 0 means it never breaks. */
+    public int maxUses() {
+        return maxUses;
+    }
+
+    /**
+     * The block a falling anvil of this tier turns into when it lands (and drops if it breaks mid-fall),
+     * or null if it lands as itself.
+     */
+    @Nullable
+    public Block fallBlock() {
+        if (fallBlock == null) return null;
+        Block block = BuiltInRegistries.BLOCK.get(fallBlock);
+        return block == Blocks.AIR ? null : block;
+    }
+
     public boolean isStone() {
         return id.equals(STONE_ID);
     }
@@ -168,10 +195,18 @@ public final class AnvilTier implements StringRepresentable {
         @Nullable
         public ResourceLocation baseTag;
         public boolean blueprint;
+        /** Crafts before the anvil breaks; 0 means it never breaks. */
+        public int maxUses;
+        /** The block the anvil turns into when it lands after falling; null to land as itself. */
+        @Nullable
+        public ResourceLocation fallBlock;
 
         public Definition(String id) {
             this.id = id;
-            this.blueprint = !STONE_ID.equals(id);
+            boolean stone = STONE_ID.equals(id);
+            this.blueprint = !stone;
+            this.maxUses = stone ? STONE_MAX_USES : 0;
+            this.fallBlock = stone ? STONE_FALL_BLOCK : null;
         }
     }
 }

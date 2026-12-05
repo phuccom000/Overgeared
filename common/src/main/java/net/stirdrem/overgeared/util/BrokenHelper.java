@@ -23,7 +23,7 @@ public class BrokenHelper {
 
     public static boolean isBlacklisted(ItemStack stack) {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        List<? extends String> blacklist = ServerConfig.BASE_DURABILITY_BLACKLIST.get();
+        List<? extends String> blacklist = ServerConfig.QUALITY_BREAK_BLACKLIST.get();
 
         for (String entry : blacklist) {
             if (entry.startsWith("#")) {

@@ -92,8 +92,7 @@ public final class OvergearedFabricClient implements ClientModInitializer {
     }
 
     private static void registerScreens() {
-        MenuScreens.register(ModMenuTypes.TIERED_SMITHING_ANVIL_MENU.get(), TieredSmithingAnvilScreen::new);
-        MenuScreens.register(ModMenuTypes.STONE_SMITHING_ANVIL_MENU.get(), StoneSmithingAnvilScreen::new);
+        MenuScreens.register(ModMenuTypes.SMITHING_ANVIL_MENU.get(), SmithingAnvilScreen::new);
         MenuScreens.register(ModMenuTypes.ROCK_KNAPPING_MENU.get(), RockKnappingScreen::new);
         MenuScreens.register(ModMenuTypes.BLUEPRINT_WORKBENCH_MENU.get(), BlueprintWorkbenchScreen::new);
         MenuScreens.register(ModMenuTypes.FLETCHING_STATION_MENU.get(), FletchingStationScreen::new);
@@ -109,7 +108,7 @@ public final class OvergearedFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.LINGERING_ARROW.get(), LingeringArrowEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.UPGRADE_ARROW.get(), UpgradeArrowEntityRenderer::new);
 
-        BlockEntityRenderers.register(ModBlockEntities.TIERED_SMITHING_ANVIL_BE.get(), SmithingAnvilBlockEntityRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.SMITHING_ANVIL_BE.get(), SmithingAnvilBlockEntityRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.STONE_SMITHING_ANVIL_BE.get(), SmithingAnvilBlockEntityRenderer::new);
 
         registerArmorModel(OvergearedClient::copperHelmetModel, ModItems.COPPER_HELMET.get());

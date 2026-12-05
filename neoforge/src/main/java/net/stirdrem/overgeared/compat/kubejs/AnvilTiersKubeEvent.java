@@ -70,6 +70,18 @@ public class AnvilTiersKubeEvent implements KubeEvent {
             return this;
         }
 
+        /** Crafts before the anvil breaks; 0 means it never breaks. */
+        public TierBuilder maxUses(int maxUses) {
+            def.maxUses = maxUses;
+            return this;
+        }
+
+        /** The block the anvil turns into when it lands after falling; an empty string means it lands as itself. */
+        public TierBuilder fallBlock(String block) {
+            def.fallBlock = block.isBlank() ? null : ResourceLocation.parse(block);
+            return this;
+        }
+
         public TierBuilder hammerTag(String tag) {
             def.hammerTag = ResourceLocation.parse(tag);
             return this;

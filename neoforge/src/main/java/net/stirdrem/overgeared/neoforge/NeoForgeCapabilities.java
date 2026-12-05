@@ -25,7 +25,7 @@ public final class NeoForgeCapabilities {
         registerSmelter(event, ModBlockEntities.ALLOY_FURNACE_BE.get(), be -> be.getItemHandler());
         registerSmelter(event, ModBlockEntities.NETHER_ALLOY_FURNACE_BE.get(), be -> be.getItemHandler());
 
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.TIERED_SMITHING_ANVIL_BE.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SMITHING_ANVIL_BE.get(), SidedInvWrapper::new);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STONE_SMITHING_ANVIL_BE.get(), SidedInvWrapper::new);
     }
 

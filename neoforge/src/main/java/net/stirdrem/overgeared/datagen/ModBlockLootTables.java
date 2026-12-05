@@ -18,7 +18,9 @@ public class ModBlockLootTables extends BlockLootSubProvider {
     protected void generate() {
         this.dropSelf(ModBlocks.STEEL_BLOCK.get());
         this.dropSelf(ModBlocks.DRAFTING_TABLE.get());
-        ModBlocks.TIERED_ANVILS.values().forEach(block -> this.dropSelf(block.get()));
+        ModBlocks.ANVILS.forEach((tier, block) -> {
+            if (!tier.isStone()) this.dropSelf(block.get());
+        });
         this.dropOther(ModBlocks.STONE_SMITHING_ANVIL.get(), Blocks.COBBLESTONE);
         this.dropSelf(ModBlocks.ALLOY_FURNACE.get());
         this.dropSelf(ModBlocks.NETHER_ALLOY_FURNACE.get());

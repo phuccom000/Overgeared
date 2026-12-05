@@ -24,14 +24,14 @@ public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(OvergearedMod.MOD_ID);
 
-    /** One smithing anvil per tier except stone, in tier order. */
-    public static final Map<AnvilTier, DeferredBlock<TieredSmithingAnvil>> TIERED_ANVILS = registerTieredAnvils();
+    /** One smithing anvil per tier, in tier order. */
+    public static final Map<AnvilTier, DeferredBlock<SmithingAnvil>> ANVILS = registerAnvils();
 
     /** The iron smithing anvil, the default tier. */
-    public static final DeferredBlock<TieredSmithingAnvil> IRON_SMITHING_ANVIL = TIERED_ANVILS.get(AnvilTier.iron());
+    public static final DeferredBlock<SmithingAnvil> IRON_SMITHING_ANVIL = ANVILS.get(AnvilTier.iron());
 
-    public static final DeferredBlock<StoneSmithingAnvil> STONE_SMITHING_ANVIL = registerBlock(AnvilTier.stone().blockName(),
-            () -> new StoneSmithingAnvil(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).noOcclusion()));
+    /** The stone smithing anvil, the lowest tier. */
+    public static final DeferredBlock<SmithingAnvil> STONE_SMITHING_ANVIL = ANVILS.get(AnvilTier.stone());
 
     public static final DeferredBlock<Block> STEEL_BLOCK = registerBlock("steel_block",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
@@ -63,19 +63,22 @@ public class ModBlocks {
                     .strength(3.5F, 6.0F)
                     .lightLevel(litBlockEmission())));
 
-    private static Map<AnvilTier, DeferredBlock<TieredSmithingAnvil>> registerTieredAnvils() {
-        Map<AnvilTier, DeferredBlock<TieredSmithingAnvil>> anvils = new LinkedHashMap<>();
+    private static Map<AnvilTier, DeferredBlock<SmithingAnvil>> registerAnvils() {
+        Map<AnvilTier, DeferredBlock<SmithingAnvil>> anvils = new LinkedHashMap<>();
         for (AnvilTier tier : AnvilTier.all()) {
-            if (tier.isStone()) continue; // has its own block, STONE_SMITHING_ANVIL
+            // The stone anvil is a block of stone with its own model; every other tier is a metal anvil
+            boolean stone = tier.isStone();
             anvils.put(tier, registerBlock(tier.blockName(),
-                    () -> new TieredSmithingAnvil(tier, BlockBehaviour.Properties.ofFullCopy(Blocks.ANVIL).noOcclusion())));
+                    () -> new SmithingAnvil(tier,
+                            BlockBehaviour.Properties.ofFullCopy(stone ? Blocks.STONE : Blocks.ANVIL).noOcclusion(),
+                            stone ? SmithingAnvil.STONE_SHAPE : SmithingAnvil.ANVIL_SHAPE)));
         }
         return Collections.unmodifiableMap(anvils);
     }
 
     /** The smithing anvil block of a tier. */
-    public static AbstractSmithingAnvil anvilFor(AnvilTier tier) {
-        return tier.isStone() ? STONE_SMITHING_ANVIL.get() : TIERED_ANVILS.get(tier).get();
+    public static SmithingAnvil anvilFor(AnvilTier tier) {
+        return ANVILS.get(tier).get();
     }
 
     private static ToIntFunction<BlockState> litBlockEmission() {

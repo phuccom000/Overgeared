@@ -41,7 +41,10 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
         // Anvil tiers come from the config, so only stone and iron are guaranteed to exist. Every other
         // tier is added as optional: a required entry for a missing block makes the whole tag fail to
         // load, which takes vanilla's mineable/pickaxe (and every anvil menu) down with it.
-        ModBlocks.TIERED_ANVILS.forEach((tier, block) -> {
+        ModBlocks.ANVILS.forEach((tier, block) -> {
+            if (tier.isStone()) {
+                return; // added above
+            }
             if (tier.id().equals(AnvilTier.IRON_ID)) {
                 this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get());
                 this.tag(ModTags.Blocks.SMITHING_ANVIL).add(block.get());

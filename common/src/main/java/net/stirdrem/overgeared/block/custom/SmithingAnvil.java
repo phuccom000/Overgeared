@@ -3,7 +3,6 @@ package net.stirdrem.overgeared.block.custom;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -27,39 +25,55 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.stirdrem.overgeared.AnvilTier;
 import net.stirdrem.overgeared.block.entity.ModBlockEntities;
-import net.stirdrem.overgeared.block.entity.StoneSmithingAnvilBlockEntity;
+import net.stirdrem.overgeared.block.entity.SmithingAnvilBlockEntity;
 import net.stirdrem.overgeared.config.ServerConfig;
-import net.stirdrem.overgeared.util.ModTags;
 import org.jetbrains.annotations.Nullable;
 
-public class StoneSmithingAnvil extends AbstractSmithingAnvil {
+/**
+ * The smithing anvil of a configured {@link AnvilTier}; one block is registered per tier. Everything that differs
+ * between tiers comes from the tier file, except the block's shape, which follows its model.
+ */
+public class SmithingAnvil extends AbstractSmithingAnvil {
+
+    /** A block shape for each horizontal axis. */
+    public record Shape(VoxelShape x, VoxelShape z) {
+    }
+
+    /** The metal anvil shape. */
+    public static final Shape ANVIL_SHAPE = new Shape(
+            Shapes.or(Block.box(0, 9, 3, 16, 16, 13), Block.box(1, 0, 3, 15, 3, 13), Block.box(4, 0, 4, 12, 3, 12),
+                    Block.box(3, 3, 5, 13, 4, 11), Block.box(4, 4, 6, 12, 9, 10)),
+            Shapes.or(Block.box(3, 9, 0, 13, 16, 16), Block.box(3, 0, 1, 13, 3, 15), Block.box(4, 0, 4, 12, 3, 12),
+                    Block.box(5, 3, 3, 11, 4, 13), Block.box(6, 4, 4, 10, 9, 12)));
+
+    /** The stone block anvil shape. */
+    public static final Shape STONE_SHAPE = stoneShape();
+
+    private final Shape shape;
+
+    public SmithingAnvil(AnvilTier tier, Properties properties, Shape shape) {
+        super(tier, properties);
+        this.shape = shape;
+    }
+
+    private static Shape stoneShape() {
+        VoxelShape top = Block.box(2, 2, 0, 14, 16, 16);
+        VoxelShape base = Block.box(1, 0, 0, 15, 2, 16);
+        return new Shape(
+                Shapes.or(rotateShape(Direction.NORTH, Direction.EAST, top), rotateShape(Direction.NORTH, Direction.EAST, base)),
+                Shapes.or(top, base));
+    }
 
     public static VoxelShape rotateShape(Direction from, Direction to, VoxelShape shape) {
         VoxelShape[] buffer = new VoxelShape[]{shape, Shapes.empty()};
         int times = (to.get2DDataValue() - from.get2DDataValue() + 4) % 4;
         for (int i = 0; i < times; i++) {
-            buffer[0].forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
-                buffer[1] = Shapes.or(buffer[1],
-                        Shapes.create(1 - maxZ, minY, minX, 1 - minZ, maxY, maxX));
-            });
+            buffer[0].forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) ->
+                    buffer[1] = Shapes.or(buffer[1], Shapes.create(1 - maxZ, minY, minX, 1 - minZ, maxY, maxX)));
             buffer[0] = buffer[1];
             buffer[1] = Shapes.empty();
         }
         return buffer[0];
-    }
-
-    private static final VoxelShape Z1 = Block.box(2, 2, 0, 14, 16, 16);
-    private static final VoxelShape Z2 = Block.box(1, 0, 0, 15, 2, 16);
-    // X-axis oriented shape
-    private static final VoxelShape X1 = rotateShape(Direction.NORTH, Direction.EAST, Z1);
-    private static final VoxelShape X2 = rotateShape(Direction.NORTH, Direction.EAST, Z2);
-
-    // Combined composite shapes
-    private static final VoxelShape SHAPE_Z = Shapes.or(Z1, Z2);
-    private static final VoxelShape SHAPE_X = Shapes.or(X1, X2);
-
-    public StoneSmithingAnvil(BlockBehaviour.Properties properties) {
-        super(AnvilTier.stone(), properties);
     }
 
     @Override
@@ -67,11 +81,10 @@ public class StoneSmithingAnvil extends AbstractSmithingAnvil {
         return null;
     }
 
-
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
         Direction direction = pState.getValue(FACING);
-        return direction.getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+        return direction.getAxis() == Direction.Axis.X ? shape.x() : shape.z();
     }
 
     @Override
@@ -95,54 +108,56 @@ public class StoneSmithingAnvil extends AbstractSmithingAnvil {
         pBuilder.add(FACING);
     }
 
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
-        return new StoneSmithingAnvilBlockEntity(pPos, pState);
+        return new SmithingAnvilBlockEntity(pPos, pState);
     }
 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level pLevel, BlockState pState, BlockEntityType<T> pBlockEntityType) {
-        if (!pLevel.isClientSide && pBlockEntityType == ModBlockEntities.STONE_SMITHING_ANVIL_BE.get()) {
-            return createTickerHelper(pBlockEntityType, ModBlockEntities.STONE_SMITHING_ANVIL_BE.get(),
-                    (pLevel1, pPos, pState1, pBlockEntity) ->
-                            pBlockEntity.tick(pLevel, pPos, pState1));
+        if (pLevel.isClientSide || pBlockEntityType != ModBlockEntities.smithingAnvilTypeFor(this)) {
+            return null;
         }
-        return null;
+        return (level, pos, state, blockEntity) -> {
+            if (blockEntity instanceof SmithingAnvilBlockEntity anvil) {
+                anvil.tick(level, pos, state);
+            }
+        };
     }
 
     @Override
     public void onLand(Level level, BlockPos pos, BlockState fallingState, BlockState hitState, FallingBlockEntity fallingBlock) {
-        if (!level.isClientSide && ServerConfig.ENABLE_STONE_ANVIL_BREAKING.get()) {
-            // Show break particles of the anvil
-            level.levelEvent(2001, pos, Block.getId(fallingState)); // 2001 = block break effect
-            // Replace with cobblestone block instead of dropping item
-            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState());
-
-            // Play stone break sound
-            level.playSound(null, pos, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+        Block fallBlock = tier.fallBlock();
+        if (fallBlock == null) {
+            super.onLand(level, pos, fallingState, hitState, fallingBlock);
+            return;
         }
-
-        // Do not call super.onLand to prevent block re-placing
+        if (!level.isClientSide) {
+            level.levelEvent(2001, pos, Block.getId(fallingState)); // break particles of the anvil
+            level.setBlockAndUpdate(pos, fallBlock.defaultBlockState());
+            level.playSound(null, pos, fallBlock.defaultBlockState().getSoundType().getBreakSound(),
+                    SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
     }
-
 
     @Override
     public void onBrokenAfterFall(Level level, BlockPos pos, FallingBlockEntity fallingBlock) {
-        if (!level.isClientSide && ServerConfig.ENABLE_STONE_ANVIL_BREAKING.get()) {
-            BlockState state = fallingBlock.getBlockState();
-            level.levelEvent(2001, pos, Block.getId(state)); // Show break particles
-            Block.popResource(level, pos, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
-            level.playSound(null, pos, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+        Block fallBlock = tier.fallBlock();
+        if (fallBlock == null || level.isClientSide) {
+            return;
         }
+        level.levelEvent(2001, pos, Block.getId(fallingBlock.getBlockState())); // break particles
+        Block.popResource(level, pos, new ItemStack(fallBlock));
+        level.playSound(null, pos, fallBlock.defaultBlockState().getSoundType().getBreakSound(),
+                SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     @Override
     public TagKey<Item> hammerTag() {
         if (ServerConfig.ENABLE_TIERED_HAMMERS.get()) {
-            return ModTags.Items.STONE_SMITHING_HAMMERS;
+            return tier.hammerTag();
         }
         return super.hammerTag();
     }

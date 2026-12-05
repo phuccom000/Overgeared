@@ -12,7 +12,6 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.stirdrem.overgeared.registry.DeferredHolder;
 import net.stirdrem.overgeared.OvergearedMod;
-import net.stirdrem.overgeared.AnvilTier;
 import net.stirdrem.overgeared.block.ModBlocks;
 
 public class ModBlockStateProvider extends BlockStateProvider {
@@ -24,15 +23,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
     protected void registerStatesAndModels() {
         blockWithItem(ModBlocks.STEEL_BLOCK);
 
-        // Tiered anvils (and their items) use the hand-made model block/<tier>_smithing_anvil
-        ModBlocks.TIERED_ANVILS.forEach((tier, block) -> {
+        // Smithing anvils (and their items) use the hand-made model block/<tier>_smithing_anvil
+        ModBlocks.ANVILS.forEach((tier, block) -> {
             ModelFile model = new ModelFile.UncheckedModelFile(modLoc("block/" + tier.blockName()));
             horizontalBlock(block.get(), model);
             simpleBlockItem(block.get(), model);
         });
-        ModelFile stoneModel = new ModelFile.UncheckedModelFile(modLoc("block/" + AnvilTier.stone().blockName()));
-        horizontalBlock(ModBlocks.STONE_SMITHING_ANVIL.get(), stoneModel);
-        simpleBlockItem(ModBlocks.STONE_SMITHING_ANVIL.get(), stoneModel);
 
         // Register item models for anvils using their block models
 

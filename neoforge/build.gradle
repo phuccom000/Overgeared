@@ -110,6 +110,8 @@ dependencies {
     implementation "curse.maven:advanced-loot-info-1205426:9083071"
     implementation "curse.maven:ali-compat-1700110:9002626"
     implementation "curse.maven:aquaculture-60028:7901588"
+
+    implementation "curse.maven:paragliders-289240:7795089"
 }
 
 publishing {

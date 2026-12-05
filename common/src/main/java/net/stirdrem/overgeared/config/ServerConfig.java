@@ -15,7 +15,6 @@ public class ServerConfig {
 
     // --- Core Anvil Configs ---
     public static final ConfigSpec.IntValue MAX_ANVIL_DISTANCE;
-    public static final ConfigSpec.IntValue STONE_ANVIL_MAX_USES;
     public static final ConfigSpec.BooleanValue ENABLE_STONE_TO_ANVIL;
     public static final ConfigSpec.BooleanValue ENABLE_ANVIL_TO_SMITHING;
     public static final ConfigSpec.BooleanValue ENABLE_BLUEPRINT_FORGING;
@@ -130,8 +129,8 @@ public class ServerConfig {
     public static ConfigSpec.IntValue FIRED_CAST_DURABILITY;
     public static ConfigSpec.BooleanValue EXPERT_ABOVE_INCREASE_BLUEPRINT;
     public static ConfigSpec.BooleanValue PLAYER_AUTHOR_TOOLTIPS;
-    public static ConfigSpec.BooleanValue ENABLE_STONE_ANVIL_BREAKING;
     public static ConfigSpec.BooleanValue ENABLE_QUALITY_BREAK_SYSTEM;
+    public static ConfigSpec.ConfigValue<List<? extends String>> QUALITY_BREAK_BLACKLIST;
 
     public static ConfigSpec.DoubleValue BREAK_CHANCE_POOR;
     public static ConfigSpec.DoubleValue BREAK_CHANCE_WELL;
@@ -151,11 +150,6 @@ public class ServerConfig {
         ENABLE_ANVIL_TO_SMITHING = builder.comment("Allow shift-right-clicking vanilla anvil to convert into Smithing Anvil").define("enableAnvilToSmithing", true);
         ENABLE_BLUEPRINT_FORGING = builder.comment("Requires blueprint to obtain higher quality items").define("enableBlueprintForging", true);
         ENABLE_TIERED_HAMMERS = builder.comment("Requires specific hammers to forge on specific anvils").define("enableTieredHammerForging", false);
-        builder.pop();
-
-        builder.push("Stone Smithing Anvil");
-        STONE_ANVIL_MAX_USES = builder.comment("Number of uses before the Stone Smithing Anvil breaks. Set to 0 to disable.").defineInRange("max_uses", 64, 0, Integer.MAX_VALUE);
-        ENABLE_STONE_ANVIL_BREAKING = builder.comment("Enable Stone Smithing Anvil turns into cobblestone after falling").define("enableAnvilToStone", true);
         builder.pop();
 
         builder.push("Heated Items");
@@ -328,6 +322,9 @@ public class ServerConfig {
         ENABLE_QUALITY_BREAK_SYSTEM = builder
                 .comment("Enable quality-based break chance system")
                 .define("enableQualityBreakSystem", true);
+        QUALITY_BREAK_BLACKLIST = builder
+                .comment("Items or tags that will NOT receive quality-based break chance system")
+                .defineListAllowEmpty("qualityBreakBlacklist", List.of("minecraft:flint_and_steel", "overgeared:clay_tool_cast"), o -> o instanceof String);
 
         BREAK_CHANCE_POOR = builder
                 .comment("Break chance at 0 durability for POOR quality")
@@ -339,7 +336,7 @@ public class ServerConfig {
 
         BREAK_CHANCE_EXPERT = builder
                 .comment("Break chance for EXPERT quality")
-                .defineInRange("breakChanceExpert", 0.75, 0.0, 1.0);
+                .defineInRange("breakChanceExpert", 0.25, 0.0, 1.0);
 
         BREAK_CHANCE_PERFECT = builder
                 .comment("Break chance for PERFECT quality")

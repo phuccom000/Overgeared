@@ -263,9 +263,7 @@ public class JEIOvergearedModPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         if (EMI_LOADED) return;
-        registration.addRecipeClickArea(StoneSmithingAnvilScreen.class, 90, 35, 22, 15,
-                ForgingRecipeCategory.FORGING_RECIPE_TYPE);
-        registration.addRecipeClickArea(TieredSmithingAnvilScreen.class, 90, 35, 22, 15,
+        registration.addRecipeClickArea(SmithingAnvilScreen.class, 90, 35, 22, 15,
                 ForgingRecipeCategory.FORGING_RECIPE_TYPE);
         registration.addRecipeClickArea(AlloySmelterScreen.class, 86, 35, 22, 15,
                 AlloySmeltingRecipeCategory.ALLOY_SMELTING_TYPE);
@@ -313,10 +311,8 @@ public class JEIOvergearedModPlugin implements IModPlugin {
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         if (EMI_LOADED) return;
-        registration.addRecipeTransferHandler(new SmithingAnvilTransferInfo<>(TieredSmithingAnvilMenu.class,
-                ModMenuTypes.TIERED_SMITHING_ANVIL_MENU.get()));
-        registration.addRecipeTransferHandler(new SmithingAnvilTransferInfo<>(StoneSmithingAnvilMenu.class,
-                ModMenuTypes.STONE_SMITHING_ANVIL_MENU.get()));
+        registration.addRecipeTransferHandler(new SmithingAnvilTransferInfo<>(SmithingAnvilMenu.class,
+                ModMenuTypes.SMITHING_ANVIL_MENU.get()));
         registration.addRecipeTransferHandler(FletchingStationMenu.class,
                 ModMenuTypes.FLETCHING_STATION_MENU.get(),
                 FletchingCategory.FLETCHING_RECIPE_TYPE, 0, 4, 5, 36);
