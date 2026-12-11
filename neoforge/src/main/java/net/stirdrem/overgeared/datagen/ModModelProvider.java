@@ -60,9 +60,8 @@ public class ModModelProvider extends ModelProvider {
     private void registerBlocks(BlockModelGenerators blockModels) {
         blockModels.createTrivialCube(ModBlocks.STEEL_BLOCK.get());
 
-        // Tiered anvils use the hand-made model block/<tier>_smithing_anvil; their items reuse it
-        ModBlocks.TIERED_ANVILS.forEach((tier, block) -> horizontalBlock(blockModels, block.get(), modLocation("block/" + tier.blockName())));
-        horizontalBlock(blockModels, ModBlocks.STONE_SMITHING_ANVIL.get(), modLocation("block/" + AnvilTier.stone().blockName()));
+        // Smithing anvils use the hand-made model block/<tier>_smithing_anvil; their items reuse it
+        ModBlocks.ANVILS.forEach((tier, block) -> horizontalBlock(blockModels, block.get(), modLocation("block/" + tier.blockName())));
 
         facingLitBlock(blockModels, ModBlocks.ALLOY_FURNACE.get(), "alloy_furnace", "alloy_furnace_on");
         facingLitBlock(blockModels, ModBlocks.NETHER_ALLOY_FURNACE.get(), "nether_alloy_furnace", "nether_alloy_furnace_on");

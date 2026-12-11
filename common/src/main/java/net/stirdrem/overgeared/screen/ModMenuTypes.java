@@ -15,12 +15,8 @@ public class ModMenuTypes {
             DeferredRegister.create(Registries.MENU, OvergearedMod.MOD_ID);
 
 
-    public static final DeferredHolder<MenuType<?>, MenuType<TieredSmithingAnvilMenu>> TIERED_SMITHING_ANVIL_MENU =
-            registerMenuType("smithing_anvil_menu", TieredSmithingAnvilMenu::new);
-
-
-    public static final DeferredHolder<MenuType<?>, MenuType<StoneSmithingAnvilMenu>> STONE_SMITHING_ANVIL_MENU =
-            registerMenuType("stone_smithing_anvil_menu", StoneSmithingAnvilMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<SmithingAnvilMenu>> SMITHING_ANVIL_MENU =
+            registerMenuType("smithing_anvil_menu", SmithingAnvilMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<RockKnappingMenu>> ROCK_KNAPPING_MENU =
             registerMenuType("rock_knapping_menu", RockKnappingMenu::new);

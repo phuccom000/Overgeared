@@ -37,7 +37,10 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
         this.tag(ModTags.Blocks.SMITHING_ANVIL)
                 .add(
                         key(ModBlocks.STONE_SMITHING_ANVIL.get()));
-        ModBlocks.TIERED_ANVILS.values().forEach(block -> {
+        ModBlocks.ANVILS.forEach((tier, block) -> {
+            if (tier.isStone()) {
+                return; // added above
+            }
             this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(key(block.get()));
             this.tag(ModTags.Blocks.SMITHING_ANVIL).add(key(block.get()));
         });

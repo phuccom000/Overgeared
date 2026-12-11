@@ -1,0 +1,29 @@
+{
+  "runs": [
+    {
+      "name": "Client",
+      "side": "client",
+      "world": null,
+      "jvm_args": "",
+      "game_args": "",
+      "env": {}
+    },
+    {
+      "name": "Client in Flat Creative",
+      "side": "client",
+      "world": "flat-creative",
+      "jvm_args": "",
+      "game_args": "",
+      "env": {}
+    },
+    {
+      "name": "Server",
+      "side": "server",
+      "world": null,
+      "jvm_args": "",
+      "game_args": "",
+      "env": {}
+    }
+  ],
+  "selected": 0
+}

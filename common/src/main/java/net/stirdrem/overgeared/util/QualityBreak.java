@@ -30,7 +30,7 @@ public final class QualityBreak {
         int max = stack.getMaxDamage();
         RandomSource random = level.getRandom();
         if (currentDamage < max && newDamage >= max) {
-            if (!ServerConfig.ENABLE_QUALITY_BREAK_SYSTEM.get()) {
+            if (!ServerConfig.ENABLE_QUALITY_BREAK_SYSTEM.get() || BrokenHelper.isBlacklisted(stack)) {
                 return false;
             }
 

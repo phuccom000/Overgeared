@@ -9,8 +9,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.stirdrem.overgeared.OvergearedMod;
 import net.stirdrem.overgeared.block.entity.AbstractSmithingAnvilBlockEntity;
-import net.stirdrem.overgeared.block.entity.TieredSmithingAnvilBlockEntity;
-import net.stirdrem.overgeared.block.entity.StoneSmithingAnvilBlockEntity;
+import net.stirdrem.overgeared.block.entity.SmithingAnvilBlockEntity;
 import net.stirdrem.overgeared.compat.polymorph.client.PolymorphClient;
 import net.stirdrem.overgeared.compat.polymorph.client.PolymorphClientHelper;
 import net.stirdrem.overgeared.recipe.ForgingRecipe;
@@ -34,13 +33,10 @@ public class PolymorphIntegration {
         OvergearedMod.LOGGER.info("Polymorph detected, enabling Overgeared compat.");
         PolymorphApi api = PolymorphApi.getInstance();
         
-        // Register all smithing anvil block entity types
-        List.of(
-            StoneSmithingAnvilBlockEntity.class,
-            TieredSmithingAnvilBlockEntity.class
-        ).forEach(clazz -> api.registerBlockEntity(clazz, 
-            be -> be instanceof AbstractSmithingAnvilBlockEntity anvil 
-                ? new SmithingAnvilRecipeData(anvil) : null));
+        // Register the smithing anvil block entity
+        api.registerBlockEntity(SmithingAnvilBlockEntity.class,
+            be -> be instanceof AbstractSmithingAnvilBlockEntity anvil
+                ? new SmithingAnvilRecipeData(anvil) : null);
         
         // Register menu to block entity mapping
         api.registerMenu(containerMenu -> {

@@ -45,8 +45,7 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenuTypes.TIERED_SMITHING_ANVIL_MENU.get(), TieredSmithingAnvilScreen::new);
-        event.register(ModMenuTypes.STONE_SMITHING_ANVIL_MENU.get(), StoneSmithingAnvilScreen::new);
+        event.register(ModMenuTypes.SMITHING_ANVIL_MENU.get(), SmithingAnvilScreen::new);
         event.register(ModMenuTypes.ROCK_KNAPPING_MENU.get(), RockKnappingScreen::new);
         event.register(ModMenuTypes.BLUEPRINT_WORKBENCH_MENU.get(), BlueprintWorkbenchScreen::new);
         event.register(ModMenuTypes.FLETCHING_STATION_MENU.get(), FletchingStationScreen::new);
@@ -67,7 +66,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntities.UPGRADE_ARROW.get(), UpgradeArrowEntityRenderer::new);
 
         BlockEntityRendererProvider<AbstractSmithingAnvilBlockEntity, SmithingAnvilBlockEntityRenderer.State> anvilRenderer = SmithingAnvilBlockEntityRenderer::new;
-        event.registerBlockEntityRenderer(ModBlockEntities.TIERED_SMITHING_ANVIL_BE.get(), anvilRenderer);
+        event.registerBlockEntityRenderer(ModBlockEntities.SMITHING_ANVIL_BE.get(), anvilRenderer);
         event.registerBlockEntityRenderer(ModBlockEntities.STONE_SMITHING_ANVIL_BE.get(), anvilRenderer);
     }
 
