@@ -1,6 +1,7 @@
 plugins {
     id 'multiloader-loader'
     id 'fabric-loom'
+    id 'me.modmuss50.mod-publish-plugin'
 }
 
 repositories {
@@ -20,6 +21,17 @@ repositories {
         url "https://cursemaven.com"
         content {
             includeGroup "curse.maven"
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
         }
     }
 }
@@ -49,6 +61,7 @@ dependencies {
     modCompileOnly "dev.latvian.mods:rhino-fabric:${project.rhino_version}"
 
     modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
+    modCompileOnly "maven.modrinth:jade:${project.jade_fabric_version}"
     modLocalRuntime "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
 
     modImplementation "curse.maven:architectury-api-419699:5137936"
@@ -116,5 +129,39 @@ tasks.named("sourcesJar") {
         sourceSets.main.resources.srcDirs.each {
             println "  ${it.canonicalPath}"
         }
+    }
+}
+
+// Upload to Modrinth and CurseForge: gradlew :fabric:publishMods
+// Tokens come from MODRINTH_TOKEN / CURSEFORGE_TOKEN in your user-level gradle.properties or the environment.
+// Without them the task only does a dry run.
+def modrinthToken = providers.gradleProperty('MODRINTH_TOKEN').orElse(providers.environmentVariable('MODRINTH_TOKEN'))
+def curseforgeToken = providers.gradleProperty('CURSEFORGE_TOKEN').orElse(providers.environmentVariable('CURSEFORGE_TOKEN'))
+
+publishMods {
+    file = remapJar.archiveFile
+    modLoaders.add('fabric')
+    type = STABLE
+    version = "${minecraft_version}-${project.version}-fabric"
+    displayName = "Overgeared ${project.version} (Fabric ${minecraft_version})"
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('')
+    dryRun = !modrinthToken.isPresent() || !curseforgeToken.isPresent()
+
+    modrinth {
+        projectId = modrinth_project_id
+        accessToken = modrinthToken
+        minecraftVersions.add(minecraft_version)
+        requires('fabric-api')
+        optional('jei', 'kubejs', 'jade')
+    }
+    curseforge {
+        projectId = curseforge_project_id
+        accessToken = curseforgeToken
+        // The mod is needed on both sides
+        clientRequired = true
+        serverRequired = true
+        minecraftVersions.add(minecraft_version)
+        requires('fabric-api')
+        optional('jei', 'kubejs', 'jade')
     }
 }

@@ -14,10 +14,6 @@ public class FabricServerConfig implements ServerConfigCommon {
         return ServerConfig.MAX_ANVIL_DISTANCE.get();
     }
 
-    @Override
-    public int STONE_ANVIL_MAX_USES() {
-        return ServerConfig.STONE_ANVIL_MAX_USES.get();
-    }
 
     @Override
     public boolean ENABLE_STONE_TO_ANVIL() {
@@ -494,10 +490,6 @@ public class FabricServerConfig implements ServerConfigCommon {
         return ServerConfig.PLAYER_AUTHOR_TOOLTIPS.get();
     }
 
-    @Override
-    public boolean ENABLE_STONE_ANVIL_BREAKING() {
-        return ServerConfig.ENABLE_STONE_ANVIL_BREAKING.get();
-    }
 
     @Override
     public boolean ENABLE_CREATIVE_TAB_ITEMS() {
@@ -507,6 +499,21 @@ public class FabricServerConfig implements ServerConfigCommon {
     @Override
     public boolean ENABLE_QUALITY_BREAK_SYSTEM() {
         return ServerConfig.ENABLE_QUALITY_BREAK_SYSTEM.get();
+    }
+
+    @Override
+    public boolean ENABLE_QUALITY_ATTRIBUTES() {
+        return ServerConfig.ENABLE_QUALITY_ATTRIBUTES.get();
+    }
+
+    @Override
+    public double QUALITY_ATTRIBUTE_MULTIPLIER() {
+        return ServerConfig.QUALITY_ATTRIBUTE_MULTIPLIER.get();
+    }
+
+    @Override
+    public List<? extends String> QUALITY_ATTRIBUTE_BLACKLIST() {
+        return ServerConfig.QUALITY_ATTRIBUTE_BLACKLIST.get();
     }
 
     @Override

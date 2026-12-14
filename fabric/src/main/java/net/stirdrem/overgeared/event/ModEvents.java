@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.event;
 
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import com.google.common.collect.Multimap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -121,11 +122,13 @@ public class ModEvents {
         for (QualityAttributeDefinition def : FabricQualityAttributeReloadListener.INSTANCE.getAll()) {
             if (!matches(stack, def.targets())) continue;
 
+            QualityAttributeSettings settings = QualityAttributeSettings.current();
+            if (settings.skips(def.attribute())) continue;
             QualityValue value = def.qualities().get(quality);
             if (value == null || value.amount() == 0) continue;
             Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(def.attribute());
             if (attribute == null) continue;
-            modifyAttribute(modifiers, attribute, value.amount(), value.operation(), quality);
+            modifyAttribute(modifiers, attribute, value.amount() * settings.multiplier(), value.operation(), quality);
         }
     }
 

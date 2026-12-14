@@ -16,10 +16,10 @@ public class BrokenHelper {
             return false;
         }
         if (isBlacklisted(stack)) return false;
-        return stack.isDamageableItem() && stack.getMaxDamage() > 0 && stack.getDamageValue() >= stack.getMaxDamage();
+        return stack.isDamageableItem() && stack.getMaxDamage() > 1 && stack.getDamageValue() >= stack.getMaxDamage();
     }
 
-    private static boolean isBlacklisted(ItemStack stack) {
+    public static boolean isBlacklisted(ItemStack stack) {
         Item item = stack.getItem();
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
 

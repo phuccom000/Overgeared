@@ -28,17 +28,18 @@ public class ModBlocks {
     public static final RegistrationProvider<Block> BLOCKS = RegistrationProvider.get(Registries.BLOCK);
 
     /**
-     * One smithing anvil per tier except stone, in tier order. Filled by {@link #registerTieredAnvils()}, which the
+     * One smithing anvil per tier, in tier order. Filled by {@link #registerTieredAnvils()}, which the
      * loaders call once KubeJS startup scripts have run, as they can add tiers (Forge: when blocks register,
      * Fabric: in the client/dedicated server entrypoint, after every mod's main entrypoint).
      */
-    public static final Map<AnvilTier, RegistryEntry<TieredSmithingAnvil>> TIERED_ANVILS = new LinkedHashMap<>();
+    public static final Map<AnvilTier, RegistryEntry<SmithingAnvil>> ANVILS = new LinkedHashMap<>();
 
     /** The iron smithing anvil, the default tier. */
-    public static final Supplier<TieredSmithingAnvil> IRON_SMITHING_ANVIL = () -> TIERED_ANVILS.get(AnvilTier.iron()).get();
+    public static final Supplier<SmithingAnvil> IRON_SMITHING_ANVIL = () -> ANVILS.get(AnvilTier.iron()).get();
 
-    public static final RegistryEntry<Block> STONE_SMITHING_ANVIL = registerBlock(AnvilTier.STONE_ID + "_smithing_anvil",
-            () -> new StoneSmithingAnvil(BlockBehaviour.Properties.copy(Blocks.STONE).noOcclusion()));
+    /** The stone smithing anvil, the lowest tier. Registered up front as other blocks and items refer to it. */
+    public static final RegistryEntry<SmithingAnvil> STONE_SMITHING_ANVIL = registerBlock(AnvilTier.STONE_ID + "_smithing_anvil",
+            () -> new SmithingAnvil(AnvilTier.stone(), BlockBehaviour.Properties.copy(Blocks.STONE).noOcclusion(), SmithingAnvil.STONE_SHAPE));
     public static final RegistryEntry<Block> STEEL_BLOCK = registerBlock("steel_block",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
     public static final RegistryEntry<Block> DRAFTING_TABLE = registerBlock("drafting_table",
@@ -50,22 +51,25 @@ public class ModBlocks {
     public static final RegistryEntry<Block> CAST_FURNACE = registerBlock("casting_furnace",
             () -> new CastFurnaceBlock(BlockBehaviour.Properties.copy(Blocks.RED_NETHER_BRICKS).noOcclusion().requiresCorrectToolForDrops().strength(3.5F, 6.0F).lightLevel(litBlockEmission(13))));
 
-    /** Registers a smithing anvil for each tier except stone, and their shared block entity type. */
+    /** Registers a smithing anvil for each tier except stone (already registered), and their shared block entity type. */
     public static void registerTieredAnvils() {
-        if (!TIERED_ANVILS.isEmpty()) {
-            throw new IllegalStateException("Tiered smithing anvils are already registered");
+        if (!ANVILS.isEmpty()) {
+            throw new IllegalStateException("Smithing anvils are already registered");
         }
         for (AnvilTier tier : AnvilTier.all()) {
-            if (tier.isStone()) continue; // has its own block, STONE_SMITHING_ANVIL
-            TIERED_ANVILS.put(tier, registerBlock(tier.blockName(),
-                    () -> new TieredSmithingAnvil(tier, BlockBehaviour.Properties.copy(Blocks.ANVIL).noOcclusion())));
+            if (tier.isStone()) {
+                ANVILS.put(tier, STONE_SMITHING_ANVIL);
+                continue;
+            }
+            ANVILS.put(tier, registerBlock(tier.blockName(),
+                    () -> new SmithingAnvil(tier, BlockBehaviour.Properties.copy(Blocks.ANVIL).noOcclusion(), SmithingAnvil.ANVIL_SHAPE)));
         }
         ModBlockEntities.registerTieredAnvilBlockEntity();
     }
 
     /** The smithing anvil block of a tier. */
-    public static AbstractSmithingAnvil anvilFor(AnvilTier tier) {
-        return tier.isStone() ? (AbstractSmithingAnvil) STONE_SMITHING_ANVIL.get() : TIERED_ANVILS.get(tier).get();
+    public static SmithingAnvil anvilFor(AnvilTier tier) {
+        return tier.isStone() ? STONE_SMITHING_ANVIL.get() : ANVILS.get(tier).get();
     }
 
     /** Ids renamed since earlier versions, so existing worlds keep their blocks, items and block entities. */

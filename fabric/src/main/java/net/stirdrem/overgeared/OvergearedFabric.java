@@ -84,6 +84,8 @@ public class OvergearedFabric implements ModInitializer {
 
         // Force static init / registration for each registry class.
         ModItems.init();
+        // Wooden tongs burn like vanilla's wooden tools
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(ModItems.WOODEN_TONGS.get(), 200);
         ModBlocks.init();
         ModBlocks.registerAliases();
         // The tiered anvils register later, in registerTieredAnvils()

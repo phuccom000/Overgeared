@@ -8,7 +8,6 @@ public interface ServerConfigCommon {
 
     int MAX_ANVIL_DISTANCE();
 
-    int STONE_ANVIL_MAX_USES();
 
     boolean ENABLE_STONE_TO_ANVIL();
 
@@ -200,11 +199,16 @@ public interface ServerConfigCommon {
 
     boolean PLAYER_AUTHOR_TOOLTIPS();
 
-    boolean ENABLE_STONE_ANVIL_BREAKING();
 
     boolean ENABLE_CREATIVE_TAB_ITEMS();
 
     boolean ENABLE_QUALITY_BREAK_SYSTEM();
+
+    boolean ENABLE_QUALITY_ATTRIBUTES();
+
+    double QUALITY_ATTRIBUTE_MULTIPLIER();
+
+    List<? extends String> QUALITY_ATTRIBUTE_BLACKLIST();
 
     List<? extends String> QUALITY_BREAK_BLACKLIST();
 

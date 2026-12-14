@@ -29,11 +29,11 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
                         ModBlocks.ALLOY_FURNACE.get(),
                         ModBlocks.NETHER_ALLOY_FURNACE.get()
                 )
-                .add(ModBlocks.TIERED_ANVILS.values().stream().map(RegistryEntry::get).toArray(Block[]::new));
+                .add(ModBlocks.ANVILS.entrySet().stream().filter(e -> !e.getKey().isStone()).map(e -> e.getValue().get()).toArray(Block[]::new));
 
         this.tag(ModTags.Blocks.SMITHING_ANVIL)
                 .add(ModBlocks.STONE_SMITHING_ANVIL.get())
-                .add(ModBlocks.TIERED_ANVILS.values().stream().map(RegistryEntry::get).toArray(Block[]::new));
+                .add(ModBlocks.ANVILS.entrySet().stream().filter(e -> !e.getKey().isStone()).map(e -> e.getValue().get()).toArray(Block[]::new));
         this.tag(ModTags.Blocks.NEEDS_STEEL_TOOL)
                 .add(
                         Blocks.OBSIDIAN,

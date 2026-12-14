@@ -27,6 +27,9 @@
     ],
     "jei_mod_plugin": [
       "net.stirdrem.overgeared.compat.jei.JEIOvergearedModPlugin"
+    ],
+    "jade": [
+      "net.stirdrem.overgeared.compat.jade.OvergearedJadePlugin"
     ]
   },
   "mixins": [

@@ -15,10 +15,8 @@ import net.stirdrem.overgeared.registry.RegistryEntry;
 public class ModMenuTypes {
     public static final RegistrationProvider<MenuType<?>> MENUS = RegistrationProvider.get(Registries.MENU);
 
-    public static final RegistryEntry<MenuType<TieredSmithingAnvilMenu>> TIERED_SMITHING_ANVIL_MENU =
-            withBlockPos("smithing_anvil_menu", TieredSmithingAnvilMenu::new);
-    public static final RegistryEntry<MenuType<StoneSmithingAnvilMenu>> STONE_SMITHING_ANVIL_MENU =
-            withBlockPos("stone_smithing_anvil_menu", StoneSmithingAnvilMenu::new);
+    public static final RegistryEntry<MenuType<SmithingAnvilMenu>> SMITHING_ANVIL_MENU =
+            withBlockPos("smithing_anvil_menu", SmithingAnvilMenu::new);
     public static final RegistryEntry<MenuType<AlloySmelterMenu>> ALLOY_SMELTER_MENU =
             withBlockPos("alloy_smelter_menu", AlloySmelterMenu::new);
     public static final RegistryEntry<MenuType<NetherAlloySmelterMenu>> NETHER_ALLOY_SMELTER_MENU =

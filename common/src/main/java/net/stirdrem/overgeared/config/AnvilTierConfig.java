@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.stirdrem.overgeared.AnvilTier;
 import net.stirdrem.overgeared.Overgeared;
 import net.stirdrem.overgeared.platform.Services;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -27,17 +29,23 @@ import java.util.regex.Pattern;
  * so the list is read once at startup and must match between client and server.
  * <pre>
  * [
- *   {"id": "stone", "blueprint": false},
+ *   {"id": "stone", "blueprint": false, "max_uses": 64, "fall_block": "minecraft:cobblestone"},
  *   {"id": "iron"},
  *   {"id": "tier_a", "aliases": ["above_a"], "enabled": false},
  *   {"id": "mythril", "hammer_tag": "overgeared:mythril_smithing_hammers", "base_tag": "overgeared:mythril_anvil_bases"}
  * ]
  * </pre>
  * {@code blueprint} (default true, false for stone) controls whether the anvil has a blueprint slot.
+ * {@code max_uses} (default 0, 64 for stone) is how many crafts the anvil lasts; 0 means forever.
+ * {@code fall_block} (default none, cobblestone for stone) is the block the anvil turns into when it lands after
+ * falling; an empty string means it lands as itself.
  */
 public final class AnvilTierConfig {
     public static final String FILE = Overgeared.MOD_ID + "-anvil-tiers.json";
-    /** The main config files of earlier versions, which had the enableTierA/enableTierB options. */
+    /**
+     * The main config files, which had the enableTierA/enableTierB options in earlier versions, and the stone anvil's
+     * max_uses/enableAnvilToStone options before they moved into the tier file.
+     */
     private static final List<String> OLD_CONFIG_FILES = List.of(Overgeared.MOD_ID + "-common.toml", Overgeared.MOD_ID + "-server.json");
     private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -46,14 +54,51 @@ public final class AnvilTierConfig {
     }
 
     /**
-     * Writes the default tier file if there is none. Call first thing in the mod entrypoint: the defaults take the
-     * old enableTierA/enableTierB options from the main config, which the loader drops once it loads that config.
+     * Writes the default tier file if there is none, or adds the stone tier's {@code max_uses}/{@code fall_block} to
+     * one that predates them. Call first thing in the mod entrypoint: both take old options from the main config,
+     * which the loader drops once it loads that config.
      */
     public static synchronized void createDefaultFileIfMissing() {
         Path configDir = Services.PLATFORM.getConfigDir();
         Path file = configDir.resolve(FILE);
         if (Files.notExists(file)) {
             write(file, defaults(configDir));
+        } else {
+            migrateStoneSettings(file, readOldConfig(configDir));
+        }
+    }
+
+    /** Fills in the stone tier's breaking settings from the old main config if the tier file has neither. */
+    private static void migrateStoneSettings(Path file, String oldConfig) {
+        try {
+            JsonArray array = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonArray();
+            for (JsonElement element : array) {
+                JsonObject obj = element.getAsJsonObject();
+                if (obj.has("id") && AnvilTier.STONE_ID.equals(obj.get("id").getAsString())
+                        && !obj.has("max_uses") && !obj.has("fall_block")) {
+                    AnvilTier.Definition stone = new AnvilTier.Definition(AnvilTier.STONE_ID);
+                    applyOldStoneSettings(stone, oldConfig);
+                    // Always written, so a disabled setting isn't migrated again on the next start
+                    obj.addProperty("max_uses", stone.maxUses);
+                    obj.addProperty("fall_block", stone.fallBlock != null ? stone.fallBlock.toString() : "");
+                    Files.writeString(file, GSON.toJson(array), StandardCharsets.UTF_8);
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            Overgeared.LOGGER.error("Could not update {} with the stone anvil settings", file.getFileName(), e);
+        }
+    }
+
+    /** Stone's breaking settings used to be the {@code max_uses} and {@code enableAnvilToStone} main config options. */
+    private static void applyOldStoneSettings(AnvilTier.Definition stone, String oldConfig) {
+        // Matches "name = value" (Forge TOML) and "\"name\": value" (Fabric JSON)
+        Matcher maxUses = Pattern.compile("\\bmax_uses\"?\\s*[=:]\\s*(\\d+)").matcher(oldConfig);
+        if (maxUses.find()) {
+            stone.maxUses = Integer.parseInt(maxUses.group(1));
+        }
+        if (Pattern.compile("\\benableAnvilToStone\"?\\s*[=:]\\s*false").matcher(oldConfig).find()) {
+            stone.fallBlock = null;
         }
     }
 
@@ -82,6 +127,8 @@ public final class AnvilTierConfig {
                 if (obj.has("hammer_tag")) def.hammerTag = parseTag(obj, "hammer_tag");
                 if (obj.has("base_tag")) def.baseTag = parseTag(obj, "base_tag");
                 if (obj.has("blueprint")) def.blueprint = obj.get("blueprint").getAsBoolean();
+                if (obj.has("max_uses")) def.maxUses = obj.get("max_uses").getAsInt();
+                if (obj.has("fall_block")) def.fallBlock = parseBlock(obj.get("fall_block").getAsString());
                 tiers.add(def);
             }
             return tiers;
@@ -89,6 +136,16 @@ public final class AnvilTierConfig {
             Overgeared.LOGGER.error("Could not read {}, using the default anvil tiers", file.getFileName(), e);
             return defaults(null);
         }
+    }
+
+    @Nullable
+    private static ResourceLocation parseBlock(String value) {
+        if (value.isBlank()) return null;
+        ResourceLocation id = ResourceLocation.tryParse(value);
+        if (id == null) {
+            throw new IllegalArgumentException("Invalid fall_block '" + value + "'");
+        }
+        return id;
     }
 
     private static ResourceLocation parseTag(JsonObject obj, String key) {
@@ -126,25 +183,31 @@ public final class AnvilTierConfig {
         return valid;
     }
 
-    /**
-     * The tiers of earlier versions. If {@code configDir} has an old main config, its
-     * {@code enableTierA}/{@code enableTierB} options decide whether those tiers start enabled.
-     */
-    private static List<AnvilTier.Definition> defaults(Path configDir) {
-        String old = "";
+    /** The text of the main config, or an empty string if there is none. */
+    private static String readOldConfig(@Nullable Path configDir) {
         if (configDir != null) {
             for (String name : OLD_CONFIG_FILES) {
                 Path oldFile = configDir.resolve(name);
                 if (Files.exists(oldFile)) {
                     try {
-                        old = Files.readString(oldFile, StandardCharsets.UTF_8);
-                        break;
+                        return Files.readString(oldFile, StandardCharsets.UTF_8);
                     } catch (IOException ignored) {
                     }
                 }
             }
         }
+        return "";
+    }
+
+    /**
+     * The tiers of earlier versions. If {@code configDir} has an old main config, its
+     * {@code enableTierA}/{@code enableTierB} options decide whether those tiers start enabled, and its stone anvil
+     * options supply the stone tier's {@code max_uses} and {@code fall_block}.
+     */
+    private static List<AnvilTier.Definition> defaults(@Nullable Path configDir) {
+        String old = readOldConfig(configDir);
         AnvilTier.Definition stone = new AnvilTier.Definition(AnvilTier.STONE_ID);
+        applyOldStoneSettings(stone, old);
         AnvilTier.Definition iron = new AnvilTier.Definition(AnvilTier.IRON_ID);
         AnvilTier.Definition tierA = new AnvilTier.Definition("tier_a");
         tierA.aliases.add("above_a");
@@ -172,6 +235,10 @@ public final class AnvilTierConfig {
             }
             obj.addProperty("enabled", def.enabled);
             obj.addProperty("blueprint", def.blueprint);
+            // Always written for stone, so a disabled setting isn't migrated again on the next start
+            boolean stone = def.id.equals(AnvilTier.STONE_ID);
+            if (def.maxUses > 0 || stone) obj.addProperty("max_uses", def.maxUses);
+            if (def.fallBlock != null || stone) obj.addProperty("fall_block", def.fallBlock != null ? def.fallBlock.toString() : "");
             if (def.hammerTag != null) obj.addProperty("hammer_tag", def.hammerTag.toString());
             if (def.baseTag != null) obj.addProperty("base_tag", def.baseTag.toString());
             array.add(obj);

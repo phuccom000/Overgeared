@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.compat.curios;
 
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import com.google.common.collect.Multimap;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -31,13 +32,15 @@ public class CuriosModPlugin {
 
             if (!ModEvents.matches(stack, def.targets())) continue;
 
+            QualityAttributeSettings settings = QualityAttributeSettings.current();
+            if (settings.skips(def.attribute())) continue;
             QualityValue value = def.qualities().get(quality);
             if (value == null || value.amount() == 0) continue;
             Attribute attribute = ForgeRegistries.ATTRIBUTES
                     .getValue(def.attribute());
             if (attribute == null) continue;
 
-            addCurioModifier(event, attribute, value.amount(), value.operation(), quality);
+            addCurioModifier(event, attribute, value.amount() * settings.multiplier(), value.operation(), quality);
         }
 
     }

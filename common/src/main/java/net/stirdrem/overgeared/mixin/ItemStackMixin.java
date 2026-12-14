@@ -254,7 +254,9 @@ public abstract class ItemStackMixin {
         int max = stack.getMaxDamage();
 
         if (currentDamage < max && newDamage >= max) {
-            if (!Overgeared.getConfig().ENABLE_QUALITY_BREAK_SYSTEM()) {
+            // Items with 1 durability or less (single-use items) break normally
+            if (!Overgeared.getConfig().ENABLE_QUALITY_BREAK_SYSTEM() || max <= 1
+                    || net.stirdrem.overgeared.util.BrokenHelper.isBlacklisted(stack)) {
                 return;
             }
 

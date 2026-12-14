@@ -12,7 +12,6 @@ public class ServerConfig {
 
     // --- Core Anvil Configs ---
     public static final ConfigSpec.IntValue MAX_ANVIL_DISTANCE;
-    public static final ConfigSpec.IntValue STONE_ANVIL_MAX_USES;
     public static final ConfigSpec.BooleanValue ENABLE_STONE_TO_ANVIL;
     public static final ConfigSpec.BooleanValue ENABLE_ANVIL_TO_SMITHING;
     public static final ConfigSpec.BooleanValue ENABLE_BLUEPRINT_FORGING;
@@ -128,10 +127,12 @@ public class ServerConfig {
     public static ConfigSpec.BooleanValue EXPERT_ABOVE_INCREASE_BLUEPRINT;
     public static ConfigSpec.BooleanValue PERFECT_BLUEPRINT_UPGRADE_TO_MASTER;
     public static ConfigSpec.BooleanValue PLAYER_AUTHOR_TOOLTIPS;
-    public static ConfigSpec.BooleanValue ENABLE_STONE_ANVIL_BREAKING;
     public static ConfigSpec.BooleanValue ENABLE_CREATIVE_TAB_ITEMS;
 
     public static final ConfigSpec.BooleanValue ENABLE_QUALITY_BREAK_SYSTEM;
+    public static final ConfigSpec.BooleanValue ENABLE_QUALITY_ATTRIBUTES;
+    public static final ConfigSpec.DoubleValue QUALITY_ATTRIBUTE_MULTIPLIER;
+    public static final ConfigSpec.ListValue<String> QUALITY_ATTRIBUTE_BLACKLIST;
     public static final ConfigSpec.ListValue<String> QUALITY_BREAK_BLACKLIST;
 
     public static final ConfigSpec.DoubleValue BREAK_CHANCE_POOR;
@@ -153,11 +154,6 @@ public class ServerConfig {
         ENABLE_ANVIL_TO_SMITHING = builder.comment("Allow shift-right-clicking vanilla anvil to convert into Smithing Anvil").define("enableAnvilToSmithing", true);
         ENABLE_BLUEPRINT_FORGING = builder.comment("Requires blueprint to obtain higher quality items").define("enableBlueprintForging", true);
         ENABLE_TIERED_HAMMERS = builder.comment("Requires specific hammers to forge on specific anvils").define("enableTieredHammerForging", false);
-        builder.pop();
-
-        builder.push("Stone Smithing Anvil");
-        STONE_ANVIL_MAX_USES = builder.comment("Number of uses before the Stone Smithing Anvil breaks. Set to 0 to disable.").defineInRange("max_uses", 64, 0, Integer.MAX_VALUE);
-        ENABLE_STONE_ANVIL_BREAKING = builder.comment("Enable Stone Smithing Anvil turns into cobblestone after falling").define("enableAnvilToStone", true);
         builder.pop();
 
         builder.push("Heated Items");
@@ -303,6 +299,17 @@ public class ServerConfig {
         WELL_DURABILITY_BONUS = builder.defineInRange("wellDurabilityBonus", 1, -5.0, 5.0);
         POOR_DURABILITY_BONUS = builder.defineInRange("poorDurabilityBonus", 0.7, 0, 5.0);
         builder.pop();
+        builder.push("Quality Attribute Bonuses");
+        ENABLE_QUALITY_ATTRIBUTES = builder
+                .comment("Apply the attribute bonuses (armor, damage, attack speed...) defined in data/*/quality_attributes")
+                .define("enableQualityAttributes", true);
+        QUALITY_ATTRIBUTE_MULTIPLIER = builder
+                .comment("Multiplier applied to every quality attribute bonus (0 = no stat change, 1 = as defined)")
+                .defineInRange("qualityAttributeMultiplier", 1.0, 0.0, 100.0);
+        QUALITY_ATTRIBUTE_BLACKLIST = builder
+                .comment("Attributes that forging quality never modifies, e.g. \"minecraft:generic.armor\"")
+                .defineListAllowEmpty("qualityAttributeBlacklist", List.of(), o -> o instanceof String);
+        builder.pop();
         builder.push("Mining Speed Bonuses");
         MASTER_MINING_SPEED_BONUS = builder.defineInRange("masterMiningSpeedBonus", 1.5, -5.0, 5.0);
         PERFECT_MINING_SPEED_BONUS = builder.defineInRange("perfectMiningSpeedBonus", 1.3, -5.0, 5.0);
@@ -329,7 +336,7 @@ public class ServerConfig {
 
         BREAK_CHANCE_EXPERT = builder
                 .comment("Break chance for EXPERT quality")
-                .defineInRange("breakChanceExpert", 0.75, 0.0, 1.0);
+                .defineInRange("breakChanceExpert", 0.25, 0.0, 1.0);
 
         BREAK_CHANCE_PERFECT = builder
                 .comment("Break chance for PERFECT quality")

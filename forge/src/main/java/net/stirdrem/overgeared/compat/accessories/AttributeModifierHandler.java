@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.compat.accessories;
 
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import com.google.common.collect.Multimap;
 import io.wispforest.accessories.api.attributes.AccessoryAttributeBuilder;
 import io.wispforest.accessories.api.attributes.AttributeModificationData;
@@ -44,13 +45,15 @@ public class AttributeModifierHandler implements AdjustAttributeModifierCallback
 
             if (!ModEvents.matches(stack, def.targets())) continue;
 
+            QualityAttributeSettings settings = QualityAttributeSettings.current();
+            if (settings.skips(def.attribute())) continue;
             QualityValue value = def.qualities().get(quality);
             if (value == null || value.amount() == 0) continue;
 
             Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(def.attribute());
             if (attribute == null) continue;
 
-            modifyAttribute(builder, attribute, value.amount(), value.operation(), quality);
+            modifyAttribute(builder, attribute, value.amount() * settings.multiplier(), value.operation(), quality);
         }
     }
 

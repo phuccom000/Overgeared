@@ -67,14 +67,8 @@ public class ModModelProvider extends FabricModelProviderPlus {
         // ---------------------------------------------------------------------
 
         // One model per tier, named like the block (block/<tier>_smithing_anvil)
-        ModBlocks.TIERED_ANVILS.forEach((tier, anvil) ->
+        ModBlocks.ANVILS.forEach((tier, anvil) ->
                 horizontalBlock(generator, anvil.get(), modLoc("block/" + tier.blockName())));
-
-        horizontalBlock(
-                generator,
-                ModBlocks.STONE_SMITHING_ANVIL.get(),
-                modLoc("block/stone_smithing_anvil")
-        );
 
         horizontalBlock(
                 generator,

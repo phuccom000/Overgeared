@@ -23,7 +23,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
     protected void registerStatesAndModels() {
         blockWithItem(ModBlocks.STEEL_BLOCK);
         // One model per tier, named like the block (block/<tier>_smithing_anvil)
-        ModBlocks.TIERED_ANVILS.forEach((tier, anvil) -> {
+        ModBlocks.ANVILS.forEach((tier, anvil) -> {
             ModelFile model = new ModelFile.UncheckedModelFile(modLoc("block/" + tier.blockName()));
             horizontalBlock(anvil.get(), model);
             simpleBlockItem(anvil.get(), model);
@@ -34,10 +34,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(ModBlocks.DRAFTING_TABLE.get(),
                 new ModelFile.UncheckedModelFile(modLoc("block/drafting_table")));
 
-        horizontalBlock(ModBlocks.STONE_SMITHING_ANVIL.get(),
-                new ModelFile.UncheckedModelFile(modLoc("block/stone_smithing_anvil")));
-        simpleBlockItem(ModBlocks.STONE_SMITHING_ANVIL.get(),
-                new ModelFile.UncheckedModelFile(modLoc("block/stone_smithing_anvil")));
         facingLitBlock(ModBlocks.ALLOY_FURNACE.get(), "alloy_furnace", "alloy_furnace_on");
         facingLitBlock(ModBlocks.NETHER_ALLOY_FURNACE.get(), "nether_alloy_furnace", "nether_alloy_furnace_on");
         facingLitBlock(ModBlocks.CAST_FURNACE.get(), "casting_furnace", "casting_furnace_on");

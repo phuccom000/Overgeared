@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.datapack;
 
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -38,6 +39,12 @@ public final class QualityAttributeSync {
                 buf.writeDouble(entry.getValue().amount());
             }
         }
+        // The server's Quality Attribute Bonuses settings, so tooltips follow them too
+        QualityAttributeSettings settings = QualityAttributeSettings.fromConfig();
+        buf.writeBoolean(settings.enabled());
+        buf.writeDouble(settings.multiplier());
+        buf.writeVarInt(settings.blacklist().size());
+        settings.blacklist().forEach(buf::writeResourceLocation);
     }
 
     public static List<QualityAttributeDefinition> read(FriendlyByteBuf buf) {
@@ -58,6 +65,14 @@ public final class QualityAttributeSync {
             }
             definitions.add(new QualityAttributeDefinition(attribute, targets, qualities));
         }
+        boolean enabled = buf.readBoolean();
+        double multiplier = buf.readDouble();
+        int blacklistSize = buf.readVarInt();
+        List<ResourceLocation> blacklist = new ArrayList<>(blacklistSize);
+        for (int i = 0; i < blacklistSize; i++) {
+            blacklist.add(buf.readResourceLocation());
+        }
+        QualityAttributeSettings.acceptSynced(new QualityAttributeSettings(enabled, multiplier, blacklist));
         return definitions;
     }
 

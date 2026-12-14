@@ -53,12 +53,13 @@ versionRange = "[3.2.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
-# Optional: KubeJS startup scripts can add anvil tiers (OvergearedEvents.anvilTiers)
+# Optional: KubeJS startup scripts can add anvil tiers (OvergearedEvents.anvilTiers).
+# NONE: tiers are read on the block RegisterEvent, after every mod constructor, and an AFTER edge made sort cycles (#131)
 [[dependencies.${ mod_id }]]
 modId = "kubejs"
 mandatory = false
 versionRange = "[2001.6,)"
-ordering = "AFTER"
+ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${ mod_id }]]

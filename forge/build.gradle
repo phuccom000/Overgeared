@@ -1,6 +1,7 @@
 plugins {
     id 'multiloader-loader'
     id 'net.neoforged.moddev.legacyforge'
+    id 'me.modmuss50.mod-publish-plugin'
     id 'org.jetbrains.kotlin.jvm' version '2.2.20'
     id 'org.jetbrains.kotlin.plugin.serialization' version '2.2.20'
 }
@@ -102,7 +103,13 @@ repositories {
         url 'https://jitpack.io'
     }
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
+    maven {
+        // Registrate only: an unfiltered mirror that goes down fails every dynamic-version lookup
+        url = "https://maven.ithundxr.dev/mirror"
+        content {
+            includeGroup "com.tterrag.registrate"
+        }
+    }
     maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
     maven {
         // Shedaniel's maven (Architectury API)
@@ -164,6 +171,7 @@ dependencies {
     //modRuntimeOnly("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
     modRuntimeOnly("curse.maven:tmrv-1194921:8145843")
     compileOnly("dev.emi:emi-forge:1.1.24+1.20.1:api")
+    modCompileOnly("maven.modrinth:jade:${jade_forge_version}")
     modCompileOnly("dev.latvian.mods:kubejs-forge:${kubejs_version}")
     modCompileOnly("dev.latvian.mods:rhino-forge:${rhino_version}")
     modRuntimeOnly("dev.emi:emi-forge:1.1.23+1.20.1")
@@ -261,4 +269,38 @@ jar {
     manifest.attributes([
             "MixinConfigs": "${mod_id}.mixins.json,${mod_id}.forge.mixins.json"
     ])
+}
+
+// Upload to Modrinth and CurseForge: gradlew :forge:publishMods
+// Tokens come from MODRINTH_TOKEN / CURSEFORGE_TOKEN in your user-level gradle.properties or the environment.
+// Without them the task only does a dry run.
+def modrinthToken = providers.gradleProperty('MODRINTH_TOKEN').orElse(providers.environmentVariable('MODRINTH_TOKEN'))
+def curseforgeToken = providers.gradleProperty('CURSEFORGE_TOKEN').orElse(providers.environmentVariable('CURSEFORGE_TOKEN'))
+
+publishMods {
+    // The reobfuscated jar, not the dev jar
+    file = reobfJar.archiveFile
+    modLoaders.add('forge')
+    modLoaders.add('neoforge')
+    type = STABLE
+    version = "${minecraft_version}-${project.version}-forge"
+    displayName = "Overgeared ${project.version} (Forge ${minecraft_version})"
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('')
+    dryRun = !modrinthToken.isPresent() || !curseforgeToken.isPresent()
+
+    modrinth {
+        projectId = modrinth_project_id
+        accessToken = modrinthToken
+        minecraftVersions.add(minecraft_version)
+        optional('jei', 'emi', 'kubejs', 'curios', 'jade')
+    }
+    curseforge {
+        projectId = curseforge_project_id
+        accessToken = curseforgeToken
+        // The mod is needed on both sides
+        clientRequired = true
+        serverRequired = true
+        minecraftVersions.add(minecraft_version)
+        optional('jei', 'emi', 'kubejs', 'curios', 'jade')
+    }
 }
