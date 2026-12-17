@@ -69,6 +69,12 @@ public class ForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public boolean jsonConditionsMet(com.google.gson.JsonObject json) {
+        return net.minecraftforge.common.crafting.CraftingHelper.processConditions(json, "conditions",
+                net.minecraftforge.common.crafting.conditions.ICondition.IContext.EMPTY);
+    }
+
+    @Override
     public boolean isDevelopmentEnvironment() {
 
         return !FMLLoader.isProduction();

@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.datapack;
 
+import net.stirdrem.overgeared.platform.Services;
 import com.google.gson.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -48,6 +49,7 @@ public class CastingToolTypesReloadListener extends SimpleJsonResourceReloadList
             try {
                 if (jsonElement.isJsonObject()) {
                     JsonObject json = jsonElement.getAsJsonObject();
+                    if (!Services.PLATFORM.jsonConditionsMet(json)) continue;
                     List<CastingToolEntry> toolEntries = parseToolEntries(json);
                     DATA.put(id, toolEntries);
                 } else {

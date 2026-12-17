@@ -1,0 +1,38 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "spear"
+  ],
+  "category": "tool_heads",
+  "hammering": 4,
+  "key": {
+    "#": {
+      "item": "overgeared:heated_steel_ingot"
+    },
+    "n": {
+      "item": "overgeared:steel_nugget"
+    }
+  },
+  "pattern": [
+    "n",
+    "#"
+  ],
+  "result": {
+    "item": "overgeared:steel_spear_head"
+  },
+  "show_notification": false,
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

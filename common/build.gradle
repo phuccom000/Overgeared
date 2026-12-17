@@ -18,6 +18,21 @@ dependencies {
     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5"))
+
+    // Vanilla Backport's spears. Only its own classes are referenced, so the Forge jar's SRG member names don't matter here.
+    compileOnly "maven.modrinth:vanillabackport:${vanillabackport_forge_version}"
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup('maven.modrinth') }
+    }
 }
 
 configurations {

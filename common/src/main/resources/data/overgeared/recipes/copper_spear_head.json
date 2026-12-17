@@ -1,0 +1,39 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "spear"
+  ],
+  "category": "tool_heads",
+  "hammering": 3,
+  "key": {
+    "#": {
+      "item": "overgeared:heated_copper_ingot"
+    },
+    "n": {
+      "item": "overgeared:copper_nugget"
+    }
+  },
+  "pattern": [
+    "n",
+    "#"
+  ],
+  "result": {
+    "item": "overgeared:copper_spear_head"
+  },
+  "show_notification": false,
+  "tier": "stone",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

@@ -12,7 +12,8 @@
   ],
   "client": [
     "ItemRendererMixin",
-    "RenderBuffersMixin"
+    "RenderBuffersMixin",
+    "VanillaBackportSpearRendererMixin"
   ],
   "server": [
   ],

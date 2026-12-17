@@ -94,7 +94,7 @@ public abstract class ItemStackMixin {
             durabilityPenaltyMultiplier = Math.max(0.1f, durabilityPenaltyMultiplier);
             newBaseDurability = (int) (newBaseDurability * durabilityPenaltyMultiplier);
         }
-        cir.setReturnValue(newBaseDurability);
+        cir.setReturnValue(Math.max(1, newBaseDurability));
     }
 
     @Unique

@@ -57,6 +57,15 @@ public interface IPlatformHelper {
     boolean isModLoaded(String modId);
 
     /**
+     * Whether a data file read by one of our own JSON reload listeners passes its load conditions. Fabric API already
+     * drops failing files before our listeners see them; Forge only checks {@code conditions} for recipes, loot and
+     * the like, so its implementation checks them here.
+     */
+    default boolean jsonConditionsMet(com.google.gson.JsonObject json) {
+        return true;
+    }
+
+    /**
      * Check if the game is currently in a development environment.
      *
      * @return True if in a development environment, false otherwise.

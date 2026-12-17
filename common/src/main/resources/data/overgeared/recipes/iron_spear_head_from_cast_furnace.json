@@ -1,0 +1,27 @@
+{
+  "type": "overgeared:casting",
+  "cookingtime": 140,
+  "experience": 0.5,
+  "input": {
+    "iron": 10
+  },
+  "need_polishing": true,
+  "result": {
+    "item": "overgeared:iron_spear_head"
+  },
+  "tool_type": "spear",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import net.stirdrem.overgeared.ForgingQuality;
 import net.stirdrem.overgeared.AnvilTier;
 import net.stirdrem.overgeared.Overgeared;
 import net.stirdrem.overgeared.block.ModBlocks;
+import net.stirdrem.overgeared.compat.vanillabackport.VanillaBackportCompat;
 
 public class ModCreativeModeTabs {
 
@@ -82,6 +83,7 @@ public class ModCreativeModeTabs {
                         entries.accept(ModItems.STEEL_AXE.get());
                         entries.accept(ModItems.STEEL_SHOVEL.get());
                         entries.accept(ModItems.STEEL_HOE.get());
+                        if (ModItems.STEEL_SPEAR != null) entries.accept(ModItems.STEEL_SPEAR.get());
 
                         // === STONE ===
                         entries.accept(ModItems.STONE_SWORD_BLADE.get());
@@ -89,6 +91,7 @@ public class ModCreativeModeTabs {
                         entries.accept(ModItems.STONE_AXE_HEAD.get());
                         entries.accept(ModItems.STONE_SHOVEL_HEAD.get());
                         entries.accept(ModItems.STONE_HOE_HEAD.get());
+                        if (VanillaBackportCompat.LOADED) entries.accept(ModItems.STONE_SPEAR_HEAD.get());
 
                         // === COPPER ===
                         entries.accept(ModItems.COPPER_SWORD_BLADE.get());
@@ -96,6 +99,7 @@ public class ModCreativeModeTabs {
                         entries.accept(ModItems.COPPER_AXE_HEAD.get());
                         entries.accept(ModItems.COPPER_SHOVEL_HEAD.get());
                         entries.accept(ModItems.COPPER_HOE_HEAD.get());
+                        if (VanillaBackportCompat.LOADED) entries.accept(ModItems.COPPER_SPEAR_HEAD.get());
 
                         // === IRON ===
                         entries.accept(ModItems.IRON_SWORD_BLADE.get());
@@ -103,6 +107,7 @@ public class ModCreativeModeTabs {
                         entries.accept(ModItems.IRON_AXE_HEAD.get());
                         entries.accept(ModItems.IRON_SHOVEL_HEAD.get());
                         entries.accept(ModItems.IRON_HOE_HEAD.get());
+                        if (VanillaBackportCompat.LOADED) entries.accept(ModItems.IRON_SPEAR_HEAD.get());
 
                         // === GOLD ===
                         entries.accept(ModItems.GOLDEN_SWORD_BLADE.get());
@@ -110,6 +115,7 @@ public class ModCreativeModeTabs {
                         entries.accept(ModItems.GOLDEN_AXE_HEAD.get());
                         entries.accept(ModItems.GOLDEN_SHOVEL_HEAD.get());
                         entries.accept(ModItems.GOLDEN_HOE_HEAD.get());
+                        if (VanillaBackportCompat.LOADED) entries.accept(ModItems.GOLDEN_SPEAR_HEAD.get());
 
                         // === STEEL ===
                         entries.accept(ModItems.STEEL_SWORD_BLADE.get());
@@ -117,6 +123,7 @@ public class ModCreativeModeTabs {
                         entries.accept(ModItems.STEEL_AXE_HEAD.get());
                         entries.accept(ModItems.STEEL_SHOVEL_HEAD.get());
                         entries.accept(ModItems.STEEL_HOE_HEAD.get());
+                        if (VanillaBackportCompat.LOADED) entries.accept(ModItems.STEEL_SPEAR_HEAD.get());
 
                         for (AnvilTier tier : AnvilTier.all()) {
                             if (tier.isEnabled()) entries.accept(ModBlocks.anvilFor(tier));

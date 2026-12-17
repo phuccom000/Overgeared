@@ -1,0 +1,26 @@
+{
+  "type": "overgeared:casting",
+  "cookingtime": 80,
+  "experience": 0.2,
+  "input": {
+    "gold": 10
+  },
+  "result": {
+    "item": "overgeared:golden_spear_head"
+  },
+  "tool_type": "spear",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

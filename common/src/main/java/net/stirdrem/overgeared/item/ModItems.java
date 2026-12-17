@@ -2,6 +2,8 @@ package net.stirdrem.overgeared.item;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.*;
+import net.stirdrem.overgeared.compat.vanillabackport.SteelSpearFactory;
+import net.stirdrem.overgeared.compat.vanillabackport.VanillaBackportCompat;
 import net.stirdrem.overgeared.entity.ArrowTier;
 import net.stirdrem.overgeared.item.armor.CopperHelmet;
 import net.stirdrem.overgeared.item.armor.CopperLeggings;
@@ -171,6 +173,18 @@ public class ModItems {
     public static final RegistryEntry<Item> COPPER_HOE_HEAD = ITEMS.register("copper_hoe_head",
             () -> new Item(new Item.Properties()));
 
+    // Spears come from Vanilla Backport; the heads are always registered so worlds keep them without it
+    public static final RegistryEntry<Item> STONE_SPEAR_HEAD = ITEMS.register("stone_spear_head",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryEntry<Item> IRON_SPEAR_HEAD = ITEMS.register("iron_spear_head",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryEntry<Item> GOLDEN_SPEAR_HEAD = ITEMS.register("golden_spear_head",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryEntry<Item> STEEL_SPEAR_HEAD = ITEMS.register("steel_spear_head",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryEntry<Item> COPPER_SPEAR_HEAD = ITEMS.register("copper_spear_head",
+            () -> new Item(new Item.Properties()));
+
 
     public static final RegistryEntry<Item> STEEL_SWORD = ITEMS.register("steel_sword",
             () -> new SwordItem(ModToolTiers.STEEL, 3, -2.4f, new Item.Properties()));
@@ -182,6 +196,9 @@ public class ModItems {
             () -> new ModHoeItem(ModToolTiers.STEEL, -3, -0.5f, new Item.Properties()));
     public static final RegistryEntry<Item> STEEL_SHOVEL = ITEMS.register("steel_shovel",
             () -> new ShovelItem(ModToolTiers.STEEL, 1, -3, new Item.Properties()));
+    /** Built on Vanilla Backport's spear, so only registered with it (null otherwise). */
+    public static final RegistryEntry<Item> STEEL_SPEAR = VanillaBackportCompat.LOADED
+            ? ITEMS.register("steel_spear", () -> SteelSpearFactory.create()) : null;
 
     public static final RegistryEntry<Item> STEEL_HELMET = ITEMS.register("steel_helmet",
             () -> new ArmorItem(ModArmorMaterials.STEEL, ArmorItem.Type.HELMET, new Item.Properties()));

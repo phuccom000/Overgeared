@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.datapack;
 
+import net.stirdrem.overgeared.platform.Services;
 import com.google.gson.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -35,6 +36,7 @@ public class BlueprintTooltypesReloadListener
         for (Map.Entry<ResourceLocation, JsonElement> entry : objects.entrySet()) {
             ResourceLocation id = entry.getKey();
             JsonObject json = entry.getValue().getAsJsonObject();
+            if (!Services.PLATFORM.jsonConditionsMet(json)) continue;
 
             try {
                 if (!json.has("tooltypes")) {

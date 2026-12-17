@@ -172,6 +172,7 @@ dependencies {
     modRuntimeOnly("curse.maven:tmrv-1194921:8145843")
     compileOnly("dev.emi:emi-forge:1.1.24+1.20.1:api")
     modCompileOnly("maven.modrinth:jade:${jade_forge_version}")
+    modCompileOnly("maven.modrinth:vanillabackport:${vanillabackport_forge_version}")
     modCompileOnly("dev.latvian.mods:kubejs-forge:${kubejs_version}")
     modCompileOnly("dev.latvian.mods:rhino-forge:${rhino_version}")
     modRuntimeOnly("dev.emi:emi-forge:1.1.23+1.20.1")
@@ -276,6 +277,7 @@ jar {
 // Without them the task only does a dry run.
 def modrinthToken = providers.gradleProperty('MODRINTH_TOKEN').orElse(providers.environmentVariable('MODRINTH_TOKEN'))
 def curseforgeToken = providers.gradleProperty('CURSEFORGE_TOKEN').orElse(providers.environmentVariable('CURSEFORGE_TOKEN'))
+def discordWebhook = providers.gradleProperty('DISCORD_WEBHOOK').orElse(providers.environmentVariable('DISCORD_WEBHOOK'))
 
 publishMods {
     // The reobfuscated jar, not the dev jar
@@ -292,15 +294,29 @@ publishMods {
         projectId = modrinth_project_id
         accessToken = modrinthToken
         minecraftVersions.add(minecraft_version)
-        optional('jei', 'emi', 'kubejs', 'curios', 'jade')
+        optional('jei', 'emi', 'kubejs', 'curios', 'jade', 'vanillabackport')
     }
     curseforge {
         projectId = curseforge_project_id
+        // Needed for the Discord announcement's CurseForge link
+        projectSlug = curseforge_project_slug
         accessToken = curseforgeToken
         // The mod is needed on both sides
         clientRequired = true
         serverRequired = true
         minecraftVersions.add(minecraft_version)
-        optional('jei', 'emi', 'kubejs', 'curios', 'jade')
+        optional('jei', 'emi', 'kubejs', 'curios', 'jade', 'vanillabackport')
+    }
+
+    // One Discord announcement per Minecraft version, linking both loaders' uploads.
+    // Only when DISCORD_WEBHOOK is set (user-level gradle.properties or the environment).
+    if (discordWebhook.isPresent()) {
+        discord {
+            webhookUrl = discordWebhook
+            username = 'Overgeared'
+            avatarUrl = 'https://cdn.modrinth.com/data/SQL3X2Ky/20c446ea6a90cbb8fcfd552bea7dbdc16388e31b_96.webp'
+            content = changelog.map { "# Overgeared ${project.version} for Minecraft ${minecraft_version} is out!\n" + it }
+            setPlatformsAllFrom(project(':fabric'), project(':forge'))
+        }
     }
 }

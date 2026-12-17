@@ -1,0 +1,28 @@
+{
+  "type": "overgeared:cast_blasting",
+  "cookingtime": 75,
+  "experience": 1.0,
+  "group": "misc",
+  "input": {
+    "gold": 10
+  },
+  "need_polishing": true,
+  "result": {
+    "item": "overgeared:golden_spear_head"
+  },
+  "tool_type": "spear",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}
