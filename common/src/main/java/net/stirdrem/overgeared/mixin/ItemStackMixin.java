@@ -85,7 +85,7 @@ public abstract class ItemStackMixin {
             }
         }
 
-        cir.setReturnValue(newBaseDurability);
+        cir.setReturnValue(Math.max(1, newBaseDurability));
     }
 
     @Inject(method = "getBarWidth", at = @At("HEAD"), cancellable = true)

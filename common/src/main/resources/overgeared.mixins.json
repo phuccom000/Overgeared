@@ -16,6 +16,7 @@
     "ItemStackMixin",
     "ItemStackStackingMixin",
     "MobHeatedItemMixin",
+    "MobMixin",
     "PotionItemMixin",
     "SlotMixin"
   ],
