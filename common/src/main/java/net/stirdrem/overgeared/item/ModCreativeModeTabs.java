@@ -212,9 +212,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.EMPTY_BLUEPRINT.get());
                         // === Blueprint Variants ===
                         for (ToolType toolType : ToolTypeRegistry.getRegisteredTypesAll()) {
-                            // NONE first, then POOR..MASTER
                             for (ForgingQuality quality : new ForgingQuality[]{
-                                    ForgingQuality.NONE, ForgingQuality.POOR, ForgingQuality.WELL,
+                                    ForgingQuality.POOR, ForgingQuality.WELL,
                                     ForgingQuality.EXPERT, ForgingQuality.PERFECT, ForgingQuality.MASTER}) {
                                 ItemStack blueprint = new ItemStack(ModItems.BLUEPRINT.get());
 

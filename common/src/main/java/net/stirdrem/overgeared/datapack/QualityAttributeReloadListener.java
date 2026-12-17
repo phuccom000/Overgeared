@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.stirdrem.overgeared.OvergearedMod;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeDefinition;
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityTarget;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityValue;
 import org.jetbrains.annotations.NotNull;
@@ -59,6 +60,20 @@ public class QualityAttributeReloadListener
 
     public static List<QualityAttributeDefinition> getAll() {
         return definitions;
+    }
+
+    /** The server's settings, as sent to this client; null until a server sends them. */
+    private static volatile QualityAttributeSettings syncedSettings;
+
+    /** The settings that decide how quality bonuses apply: the server's if it sent them, else this side's config. */
+    public static QualityAttributeSettings settings() {
+        QualityAttributeSettings synced = syncedSettings;
+        return synced != null ? synced : QualityAttributeSettings.fromConfig();
+    }
+
+    /** Client side: the settings sent by the server with the definitions (SyncQualityAttributesS2CPacket). */
+    public static void acceptSyncedSettings(QualityAttributeSettings settings) {
+        syncedSettings = settings;
     }
 
     /**

@@ -16,6 +16,7 @@ import net.stirdrem.overgeared.OvergearedMod;
 import net.stirdrem.overgeared.components.ModComponents;
 import net.stirdrem.overgeared.datapack.QualityAttributeReloadListener;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeDefinition;
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityTarget;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityValue;
 
@@ -43,22 +44,26 @@ public class QualityAttributeHandler {
     public static void applyQualityModifiers(ItemStack stack, ModifierEditor event) {
         if (isBroken(stack)) return;
 
+        QualityAttributeSettings settings = QualityAttributeReloadListener.settings();
+        if (!settings.enabled() || settings.multiplier() == 0) return;
+
         ForgingQuality quality = stack.get(ModComponents.FORGING_QUALITY.get());
         if (quality != null && quality != ForgingQuality.NONE)
             for (QualityAttributeDefinition def : QualityAttributeReloadListener.getAll()) {
 
-                if (!matches(stack, def.targets()))
+                if (settings.isBlacklisted(def.attribute()) || !matches(stack, def.targets()))
                     continue;
 
                 QualityValue value = def.qualities().get(quality.getDisplayName());
                 if (value == null || value.amount() == 0)
                     continue;
+                double amount = value.amount() * settings.multiplier();
                 Holder<Attribute> attribute = BuiltInRegistries.ATTRIBUTE
                         .get(def.attribute()).orElse(null);
                 if (attribute == null)
                     continue;
 
-                modifyAttribute(event, attribute, value.amount(), value.operation(), quality);
+                modifyAttribute(event, attribute, amount, value.operation(), quality);
             }
     }
 

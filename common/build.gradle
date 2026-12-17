@@ -36,6 +36,8 @@ dependencies {
 
     // Recipe viewers (multiplatform APIs)
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    // Jade (the NeoForge jar serves as the common API)
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
 }
 
 // Expose the common sources and resources to the loader projects, which compile them in.

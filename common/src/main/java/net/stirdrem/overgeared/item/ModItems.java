@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.item;
 
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -58,7 +59,9 @@ public class ModItems {
     public static final DeferredItem<Item> IRON_TONG = registerSimpleItem("iron_tong");
 
     public static final DeferredItem<Item> WOODEN_TONGS = registerItem("wooden_tongs",
-            p -> new Tongs(p.tool(ToolMaterial.WOOD, ModTags.Blocks.SMITHING, -1, -2f, 0).durability(120)));
+            p -> new Tongs(p.tool(ToolMaterial.WOOD, ModTags.Blocks.SMITHING, -1, -2f, 0).durability(120)
+                    // Burns like vanilla's wooden tools
+                    .cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE)));
     public static final DeferredItem<Item> IRON_TONGS = registerItem("iron_tongs",
             p -> new Tongs(p.tool(ToolMaterial.IRON, ModTags.Blocks.SMITHING, -1, -2f, 0).durability(512)));
     public static final DeferredItem<Item> STEEL_TONGS = registerItem("steel_tongs",

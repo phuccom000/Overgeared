@@ -1,6 +1,7 @@
 plugins {
     id 'maven-publish'
     id 'net.neoforged.moddev'
+    id 'me.modmuss50.mod-publish-plugin'
 }
 
 apply from: rootProject.file('gradle/multiloader-loader.gradle')
@@ -66,6 +67,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
 
     // ModJS (optional: recipe helpers and anvil tiers from scripts; see compat/modjs). Not on a Maven repo,
     // so it comes from CurseForge. ModJS bundles Rhino at runtime; the API is only needed to compile.
@@ -94,5 +96,52 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+// Upload to Modrinth and CurseForge: gradlew publishMods
+// Tokens come from MODRINTH_TOKEN / CURSEFORGE_TOKEN in your user-level gradle.properties or the environment.
+// Without them the task only does a dry run.
+def modrinthToken = providers.gradleProperty('MODRINTH_TOKEN').orElse(providers.environmentVariable('MODRINTH_TOKEN'))
+def curseforgeToken = providers.gradleProperty('CURSEFORGE_TOKEN').orElse(providers.environmentVariable('CURSEFORGE_TOKEN'))
+def discordWebhook = providers.gradleProperty('DISCORD_WEBHOOK').orElse(providers.environmentVariable('DISCORD_WEBHOOK'))
+
+publishMods {
+    file = jar.archiveFile
+    modLoaders.add('neoforge')
+    type = STABLE
+    version = "${mod_version}-neoforge"
+    displayName = "Overgeared ${mod_version} (NeoForge)"
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('')
+    dryRun = !modrinthToken.isPresent() || !curseforgeToken.isPresent()
+
+    modrinth {
+        projectId = modrinth_project_id
+        accessToken = modrinthToken
+        minecraftVersions.add(minecraft_version)
+        optional('jei', 'jade')
+    }
+    curseforge {
+        projectId = curseforge_project_id
+        // Needed for the Discord announcement's CurseForge link
+        projectSlug = curseforge_project_slug
+        accessToken = curseforgeToken
+        // The mod is needed on both sides
+        clientRequired = true
+        serverRequired = true
+        minecraftVersions.add(minecraft_version)
+        optional('jei', 'jade')
+    }
+
+    // One Discord announcement per Minecraft version, linking both loaders' uploads.
+    // Only when DISCORD_WEBHOOK is set (user-level gradle.properties or the environment).
+    if (discordWebhook.isPresent()) {
+        discord {
+            webhookUrl = discordWebhook
+            username = 'Overgeared'
+            avatarUrl = 'https://cdn.modrinth.com/data/SQL3X2Ky/20c446ea6a90cbb8fcfd552bea7dbdc16388e31b_96.webp'
+            content = changelog.map { "# Overgeared ${mod_version.split('-').last()} for Minecraft ${minecraft_version} is out!\n" + it }
+            setPlatformsAllFrom(project(':fabric'), project(':neoforge'))
+        }
     }
 }
