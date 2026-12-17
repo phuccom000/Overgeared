@@ -18,6 +18,7 @@
     "ItemStackMixin",
     "ItemStackStackingMixin",
     "MobHeatedItemMixin",
+    "MobMixin",
     "PlayerSweepMixin",
     "SlotMixin",
     "VillagerTradeMixin"
