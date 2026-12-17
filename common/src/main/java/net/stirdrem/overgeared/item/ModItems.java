@@ -1,5 +1,7 @@
 package net.stirdrem.overgeared.item;
 
+import net.stirdrem.overgeared.compat.vanillabackport.SteelSpearFactory;
+import net.stirdrem.overgeared.compat.vanillabackport.VanillaBackportCompat;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -114,6 +116,13 @@ public class ModItems {
     public static final DeferredItem<Item> STEEL_HOE_HEAD = registerSimpleItem("steel_hoe_head");
     public static final DeferredItem<Item> COPPER_HOE_HEAD = registerSimpleItem("copper_hoe_head");
 
+    // Spears come from Vanilla Backport; the heads are always registered so worlds keep them without it
+    public static final DeferredItem<Item> STONE_SPEAR_HEAD = registerSimpleItem("stone_spear_head");
+    public static final DeferredItem<Item> IRON_SPEAR_HEAD = registerSimpleItem("iron_spear_head");
+    public static final DeferredItem<Item> GOLDEN_SPEAR_HEAD = registerSimpleItem("golden_spear_head");
+    public static final DeferredItem<Item> STEEL_SPEAR_HEAD = registerSimpleItem("steel_spear_head");
+    public static final DeferredItem<Item> COPPER_SPEAR_HEAD = registerSimpleItem("copper_spear_head");
+
     public static final DeferredItem<Item> STEEL_SWORD = registerItem("steel_sword",
             () -> new SwordItem(ModToolTiers.STEEL, toolProperties(6, -2.4f)));
     public static final DeferredItem<Item> STEEL_PICKAXE = registerItem("steel_pickaxe",
@@ -124,6 +133,9 @@ public class ModItems {
             () -> new HoeItem(ModToolTiers.STEEL, toolProperties(0, -0.5f)));
     public static final DeferredItem<Item> STEEL_SHOVEL = registerItem("steel_shovel",
             () -> new ShovelItem(ModToolTiers.STEEL, toolProperties(4, -3)));
+    /** Built on Vanilla Backport's spear, so only registered with it (null otherwise). */
+    public static final DeferredItem<Item> STEEL_SPEAR = VanillaBackportCompat.LOADED
+            ? registerItem("steel_spear", () -> SteelSpearFactory.create()) : null;
 
     public static final DeferredItem<Item> STEEL_HELMET = registerItem("steel_helmet",
             () -> new ArmorItem(ModArmorMaterials.STEEL, ArmorItem.Type.HELMET, armorProperties(ArmorItem.Type.HELMET, 26)));

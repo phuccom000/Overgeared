@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "minecraft:diamond"
+  },
+  "base": {
+    "item": "overgeared:steel_spear"
+  },
+  "result": {
+    "id": "minecraft:diamond_spear",
+    "count": 1
+  },
+  "template": {
+    "item": "overgeared:diamond_upgrade_smithing_template"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

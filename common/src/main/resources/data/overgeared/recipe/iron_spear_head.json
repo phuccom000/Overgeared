@@ -1,0 +1,40 @@
+{
+  "type": "overgeared:forging",
+  "blueprint": [
+    "spear"
+  ],
+  "category": "TOOL_HEADS",
+  "hammering": 3,
+  "key": {
+    "#": {
+      "item": "overgeared:heated_iron_ingot"
+    },
+    "n": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "pattern": [
+    "n",
+    "#"
+  ],
+  "result": {
+    "id": "overgeared:iron_spear_head",
+    "count": 1
+  },
+  "show_notification": false,
+  "tier": "stone",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

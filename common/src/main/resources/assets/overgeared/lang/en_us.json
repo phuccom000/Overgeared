@@ -298,6 +298,12 @@
   "cast.overgeared.nether_tool_cast": "Nether %s Cast",
   "overgeared.container.recipe_book.forgeable": "Forgeable",
   "tooltip.overgeared.item_broken": "Broken",
-  "gui.overgeared.jei.category.drafting": "Drafting"
+  "gui.overgeared.jei.category.drafting": "Drafting",
+  "item.overgeared.stone_spear_head": "Stone Spear Head",
+  "item.overgeared.copper_spear_head": "Copper Spear Head",
+  "item.overgeared.iron_spear_head": "Iron Spear Head",
+  "item.overgeared.golden_spear_head": "Golden Spear Head",
+  "item.overgeared.steel_spear_head": "Steel Spear Head",
+  "item.overgeared.steel_spear": "Steel Spear",
+  "tooltype.overgeared.spear": "Spear"
 }
-

@@ -2,6 +2,7 @@ plugins {
     // Loaded once here so the subprojects share the plugin classes.
     id 'fabric-loom' version "${fabric_loom_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
+    id 'me.modmuss50.mod-publish-plugin' version "${mod_publish_version}" apply false
 }
 
 subprojects {

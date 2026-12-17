@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.stirdrem.overgeared.OvergearedMod;
 import net.stirdrem.overgeared.datapack.QualityAttributeReloadListener;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeDefinition;
+import net.stirdrem.overgeared.datapack.quality_attribute.QualityAttributeSettings;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityTarget;
 import net.stirdrem.overgeared.datapack.quality_attribute.QualityValue;
 import net.stirdrem.overgeared.networking.PacketContext;
@@ -24,7 +25,8 @@ import java.util.Map;
  * only the host of a world (whose client shares the integrated server's copy) sees the quality bonuses
  * in item tooltips.
  */
-public record SyncQualityAttributesS2CPacket(List<QualityAttributeDefinition> definitions) implements CustomPacketPayload {
+public record SyncQualityAttributesS2CPacket(List<QualityAttributeDefinition> definitions,
+                                             QualityAttributeSettings settings) implements CustomPacketPayload {
     public static final Type<SyncQualityAttributesS2CPacket> TYPE = new Type<>(OvergearedMod.loc("sync_quality_attributes"));
 
     public static final StreamCodec<FriendlyByteBuf, SyncQualityAttributesS2CPacket> STREAM_CODEC = StreamCodec.of(
@@ -46,6 +48,11 @@ public record SyncQualityAttributesS2CPacket(List<QualityAttributeDefinition> de
                 buf.writeDouble(entry.getValue().amount());
             }
         }
+        // The server's Quality Attribute Bonuses settings, so tooltips follow them too
+        buf.writeBoolean(packet.settings.enabled());
+        buf.writeDouble(packet.settings.multiplier());
+        buf.writeVarInt(packet.settings.blacklist().size());
+        packet.settings.blacklist().forEach(id -> writeNullableId(buf, id));
     }
 
     private static SyncQualityAttributesS2CPacket read(FriendlyByteBuf buf) {
@@ -66,7 +73,14 @@ public record SyncQualityAttributesS2CPacket(List<QualityAttributeDefinition> de
             }
             definitions.add(new QualityAttributeDefinition(attribute, targets, qualities));
         }
-        return new SyncQualityAttributesS2CPacket(definitions);
+        boolean enabled = buf.readBoolean();
+        double multiplier = buf.readDouble();
+        int blacklistSize = buf.readVarInt();
+        List<ResourceLocation> blacklist = new ArrayList<>(blacklistSize);
+        for (int i = 0; i < blacklistSize; i++) {
+            blacklist.add(readNullableId(buf));
+        }
+        return new SyncQualityAttributesS2CPacket(definitions, new QualityAttributeSettings(enabled, multiplier, blacklist));
     }
 
     private static void writeNullableId(FriendlyByteBuf buf, ResourceLocation id) {
@@ -84,10 +98,14 @@ public record SyncQualityAttributesS2CPacket(List<QualityAttributeDefinition> de
     }
 
     public static void handle(SyncQualityAttributesS2CPacket payload, PacketContext context) {
-        context.enqueueWork(() -> QualityAttributeReloadListener.acceptSyncedDefinitions(payload.definitions()));
+        context.enqueueWork(() -> {
+            QualityAttributeReloadListener.acceptSyncedDefinitions(payload.definitions());
+            QualityAttributeReloadListener.acceptSyncedSettings(payload.settings());
+        });
     }
 
     public static void sendTo(ServerPlayer player) {
-        Services.PLATFORM.sendToPlayer(player, new SyncQualityAttributesS2CPacket(QualityAttributeReloadListener.getAll()));
+        Services.PLATFORM.sendToPlayer(player, new SyncQualityAttributesS2CPacket(QualityAttributeReloadListener.getAll(),
+                QualityAttributeSettings.fromConfig()));
     }
 }

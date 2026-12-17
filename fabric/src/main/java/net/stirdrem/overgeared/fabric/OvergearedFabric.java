@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.fabric;
 
+import net.stirdrem.overgeared.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -52,6 +53,8 @@ public final class OvergearedFabric implements ModInitializer {
     public void onInitialize() {
         OvergearedMod.init();
         OvergearedMod.commonSetup();
+        // Wooden tongs burn like vanilla's wooden tools
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(ModItems.WOODEN_TONGS.get(), 200);
 
         registerPackets();
         registerReloadListeners();

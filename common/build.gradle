@@ -29,6 +29,12 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "dev.emi:emi-xplat-mojmap:${emi_version}:api"
 
+    // Jade (the NeoForge jar is in Mojang names, so it serves as the common API)
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
+
+    // Vanilla Backport's spears (the NeoForge jar is in Mojang names)
+    compileOnly "maven.modrinth:vanillabackport:${vanillabackport_neoforge_version}"
+
     // Sable sub-level support (only used when Sable is present)
     compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"
 }

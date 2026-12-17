@@ -1,0 +1,29 @@
+{
+  "type": "overgeared:cast_smelting",
+  "cookingtime": 150,
+  "experience": 1.0,
+  "group": "misc",
+  "input": {
+    "gold": 10
+  },
+  "need_polishing": true,
+  "result": {
+    "id": "overgeared:golden_spear_head",
+    "count": 1
+  },
+  "tool_type": "spear",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

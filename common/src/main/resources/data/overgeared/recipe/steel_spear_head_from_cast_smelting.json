@@ -1,0 +1,29 @@
+{
+  "type": "overgeared:cast_smelting",
+  "cookingtime": 150,
+  "experience": 0.9,
+  "group": "misc",
+  "input": {
+    "steel": 10
+  },
+  "need_polishing": true,
+  "result": {
+    "id": "overgeared:steel_spear_head",
+    "count": 1
+  },
+  "tool_type": "spear",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

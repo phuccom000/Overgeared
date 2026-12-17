@@ -1,0 +1,35 @@
+{
+  "type": "overgeared:item_to_tooltype",
+  "item": [
+    {
+      "item": "overgeared:stone_spear_head"
+    },
+    {
+      "item": "overgeared:iron_spear_head"
+    },
+    {
+      "item": "overgeared:golden_spear_head"
+    },
+    {
+      "item": "overgeared:copper_spear_head"
+    },
+    {
+      "item": "overgeared:steel_spear_head"
+    }
+  ],
+  "tooltype": "spear",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "vanillabackport"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "vanillabackport"
+      ]
+    }
+  ]
+}

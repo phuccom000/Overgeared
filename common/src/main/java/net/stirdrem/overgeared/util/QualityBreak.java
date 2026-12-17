@@ -31,7 +31,8 @@ public final class QualityBreak {
         int max = stack.getMaxDamage();
         RandomSource random = level.random;
         if (currentDamage < max && newDamage >= max) {
-            if (!ServerConfig.ENABLE_QUALITY_BREAK_SYSTEM.get() || BrokenHelper.isBlacklisted(stack)) {
+            // Items with 1 durability or less (single-use items) break normally
+            if (!ServerConfig.ENABLE_QUALITY_BREAK_SYSTEM.get() || max <= 1 || BrokenHelper.isBlacklisted(stack)) {
                 return false;
             }
 

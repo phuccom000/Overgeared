@@ -18,7 +18,7 @@ public class BrokenHelper {
             return false;
         }
         if (isBlacklisted(stack)) return false;
-        return stack.isDamageableItem() && stack.getMaxDamage() > 0 && stack.getDamageValue() >= stack.getMaxDamage();
+        return stack.isDamageableItem() && stack.getMaxDamage() > 1 && stack.getDamageValue() >= stack.getMaxDamage();
     }
 
     public static boolean isBlacklisted(ItemStack stack) {

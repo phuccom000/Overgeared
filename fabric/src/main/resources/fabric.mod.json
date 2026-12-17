@@ -29,6 +29,9 @@
     ],
     "emi": [
       "net.stirdrem.overgeared.compat.emi.OvergearedEmiPlugin"
+    ],
+    "jade": [
+      "net.stirdrem.overgeared.compat.jade.OvergearedJadePlugin"
     ]
   },
   "mixins": [

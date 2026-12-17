@@ -1,5 +1,6 @@
 package net.stirdrem.overgeared.item;
 
+import net.stirdrem.overgeared.compat.vanillabackport.VanillaBackportCompat;
 import net.stirdrem.overgeared.AnvilTier;
 import net.stirdrem.overgeared.platform.Services;
 import net.minecraft.core.component.DataComponents;
@@ -90,6 +91,7 @@ public class ModCreativeModeTabs {
                                 output.accept(ModItems.STEEL_AXE.get());
                                 output.accept(ModItems.STEEL_SHOVEL.get());
                                 output.accept(ModItems.STEEL_HOE.get());
+                                if (ModItems.STEEL_SPEAR != null) output.accept(ModItems.STEEL_SPEAR.get());
 
                                 // === STONE ===
                                 output.accept(ModItems.STONE_SWORD_BLADE.get());
@@ -97,6 +99,7 @@ public class ModCreativeModeTabs {
                                 output.accept(ModItems.STONE_AXE_HEAD.get());
                                 output.accept(ModItems.STONE_SHOVEL_HEAD.get());
                                 output.accept(ModItems.STONE_HOE_HEAD.get());
+                                if (VanillaBackportCompat.LOADED) output.accept(ModItems.STONE_SPEAR_HEAD.get());
 
                                 // === COPPER ===
                                 output.accept(ModItems.COPPER_SWORD_BLADE.get());
@@ -104,6 +107,7 @@ public class ModCreativeModeTabs {
                                 output.accept(ModItems.COPPER_AXE_HEAD.get());
                                 output.accept(ModItems.COPPER_SHOVEL_HEAD.get());
                                 output.accept(ModItems.COPPER_HOE_HEAD.get());
+                                if (VanillaBackportCompat.LOADED) output.accept(ModItems.COPPER_SPEAR_HEAD.get());
 
                                 // === IRON ===
                                 output.accept(ModItems.IRON_SWORD_BLADE.get());
@@ -111,6 +115,7 @@ public class ModCreativeModeTabs {
                                 output.accept(ModItems.IRON_AXE_HEAD.get());
                                 output.accept(ModItems.IRON_SHOVEL_HEAD.get());
                                 output.accept(ModItems.IRON_HOE_HEAD.get());
+                                if (VanillaBackportCompat.LOADED) output.accept(ModItems.IRON_SPEAR_HEAD.get());
 
                                 // === GOLD ===
                                 output.accept(ModItems.GOLDEN_SWORD_BLADE.get());
@@ -118,6 +123,7 @@ public class ModCreativeModeTabs {
                                 output.accept(ModItems.GOLDEN_AXE_HEAD.get());
                                 output.accept(ModItems.GOLDEN_SHOVEL_HEAD.get());
                                 output.accept(ModItems.GOLDEN_HOE_HEAD.get());
+                                if (VanillaBackportCompat.LOADED) output.accept(ModItems.GOLDEN_SPEAR_HEAD.get());
 
                                 // === STEEL ===
                                 output.accept(ModItems.STEEL_SWORD_BLADE.get());
@@ -125,6 +131,7 @@ public class ModCreativeModeTabs {
                                 output.accept(ModItems.STEEL_AXE_HEAD.get());
                                 output.accept(ModItems.STEEL_SHOVEL_HEAD.get());
                                 output.accept(ModItems.STEEL_HOE_HEAD.get());
+                                if (VanillaBackportCompat.LOADED) output.accept(ModItems.STEEL_SPEAR_HEAD.get());
 
                                 for (AnvilTier tier : AnvilTier.all()) {
                                     if (tier.isEnabled()) output.accept(ModBlocks.anvilFor(tier));
@@ -206,9 +213,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.EMPTY_BLUEPRINT.get());
                         // === Blueprint Variants ===
                         for (ToolType toolType : ToolTypeRegistry.getRegisteredTypesAll()) {
-                            // NONE first, then POOR..MASTER
                             for (ForgingQuality quality : new ForgingQuality[]{
-                                    ForgingQuality.NONE, ForgingQuality.POOR, ForgingQuality.WELL,
+                                    ForgingQuality.POOR, ForgingQuality.WELL,
                                     ForgingQuality.EXPERT, ForgingQuality.PERFECT, ForgingQuality.MASTER}) {
                                 ItemStack blueprint = new ItemStack(ModItems.BLUEPRINT.get());
 

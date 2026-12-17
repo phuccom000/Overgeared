@@ -24,7 +24,9 @@ public final class RegistryAliases {
     }
 
     @Nullable
-    public static ResourceLocation get(ResourceKey<? extends Registry<?>> registry, ResourceLocation id) {
+    public static ResourceLocation get(ResourceKey<? extends Registry<?>> registry, @Nullable ResourceLocation id) {
+        // Vanilla lookups accept a null id (e.g. Cobblemon), but ConcurrentHashMap#get(null) throws.
+        if (id == null) return null;
         Map<ResourceLocation, ResourceLocation> map = ALIASES.get(registry);
         return map == null ? null : map.get(id);
     }

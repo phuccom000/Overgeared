@@ -1,5 +1,6 @@
 plugins {
     id 'fabric-loom'
+    id 'me.modmuss50.mod-publish-plugin'
 }
 
 apply from: rootProject.file('gradle/multiloader-loader.gradle')
@@ -41,6 +42,12 @@ dependencies {
     // EMI
     modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
 
+    // Jade
+    modCompileOnly "maven.modrinth:jade:${jade_fabric_version}"
+
+    // Vanilla Backport
+    modCompileOnly "maven.modrinth:vanillabackport:${vanillabackport_fabric_version}"
+
     modLocalRuntime "curse.maven:kaleidoscope-cookery-1309203:6820299"
 }
 
@@ -64,5 +71,41 @@ loom {
             ideConfigGenerated(true)
             runDir('runs/server')
         }
+    }
+}
+
+// Upload to Modrinth and CurseForge: gradlew publishMods
+// Tokens come from MODRINTH_TOKEN / CURSEFORGE_TOKEN in your user-level gradle.properties or the environment.
+// Without them the task only does a dry run.
+def modrinthToken = providers.gradleProperty('MODRINTH_TOKEN').orElse(providers.environmentVariable('MODRINTH_TOKEN'))
+def curseforgeToken = providers.gradleProperty('CURSEFORGE_TOKEN').orElse(providers.environmentVariable('CURSEFORGE_TOKEN'))
+
+publishMods {
+    file = remapJar.archiveFile
+    modLoaders.add('fabric')
+    type = STABLE
+    version = "${mod_version}-fabric"
+    displayName = "Overgeared ${mod_version} (Fabric)"
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('')
+    dryRun = !modrinthToken.isPresent() || !curseforgeToken.isPresent()
+
+    modrinth {
+        projectId = modrinth_project_id
+        accessToken = modrinthToken
+        minecraftVersions.add(minecraft_version)
+        requires('fabric-api')
+        optional('jei', 'emi', 'jade', 'vanillabackport')
+    }
+    curseforge {
+        projectId = curseforge_project_id
+        // Needed for the Discord announcement's CurseForge link
+        projectSlug = curseforge_project_slug
+        accessToken = curseforgeToken
+        // The mod is needed on both sides
+        clientRequired = true
+        serverRequired = true
+        minecraftVersions.add(minecraft_version)
+        requires('fabric-api')
+        optional('jei', 'emi', 'jade', 'vanillabackport')
     }
 }

@@ -69,6 +69,11 @@ public class ServerConfig {
     public static final ConfigSpec.DoubleValue WELL_DURABILITY_BONUS;
     public static final ConfigSpec.DoubleValue POOR_DURABILITY_BONUS;
     // --- Mining Speed Bonuses ---
+    // --- Quality Attribute Bonuses ---
+    public static final ConfigSpec.BooleanValue ENABLE_QUALITY_ATTRIBUTES;
+    public static final ConfigSpec.DoubleValue QUALITY_ATTRIBUTE_MULTIPLIER;
+    public static final ConfigSpec.ConfigValue<List<? extends String>> QUALITY_ATTRIBUTE_BLACKLIST;
+
     public static final ConfigSpec.DoubleValue MASTER_MINING_SPEED_BONUS;
     public static final ConfigSpec.DoubleValue PERFECT_MINING_SPEED_BONUS;
     public static final ConfigSpec.DoubleValue EXPERT_MINING_SPEED_BONUS;
@@ -308,6 +313,17 @@ public class ServerConfig {
         EXPERT_DURABILITY_BONUS = builder.defineInRange("expertDurabilityBonus", 1.3, -5.0, 5.0);
         WELL_DURABILITY_BONUS = builder.defineInRange("wellDurabilityBonus", 1, -5.0, 5.0);
         POOR_DURABILITY_BONUS = builder.defineInRange("poorDurabilityBonus", 0.7, 0, 5.0);
+        builder.pop();
+        builder.push("Quality Attribute Bonuses");
+        ENABLE_QUALITY_ATTRIBUTES = builder
+                .comment("Apply the attribute bonuses (armor, damage, attack speed...) defined in data/*/quality_attributes")
+                .define("enableQualityAttributes", true);
+        QUALITY_ATTRIBUTE_MULTIPLIER = builder
+                .comment("Multiplier applied to every quality attribute bonus (0 = no stat change, 1 = as defined)")
+                .defineInRange("qualityAttributeMultiplier", 1.0, 0.0, 100.0);
+        QUALITY_ATTRIBUTE_BLACKLIST = builder
+                .comment("Attributes that forging quality never modifies, e.g. \"minecraft:generic.armor\"")
+                .defineListAllowEmpty("qualityAttributeBlacklist", List.of(), o -> o instanceof String);
         builder.pop();
         builder.push("Mining Speed Bonuses");
         MASTER_MINING_SPEED_BONUS = builder.defineInRange("masterMiningSpeedBonus", 1.5, -5.0, 5.0);
