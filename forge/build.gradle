@@ -286,7 +286,7 @@ publishMods {
     modLoaders.add('neoforge')
     type = STABLE
     version = "${minecraft_version}-${project.version}-forge"
-    displayName = "Overgeared ${project.version} (Forge ${minecraft_version})"
+    displayName = "Overgeared ${minecraft_version}-${project.version} (Forge)"
     changelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('')
     dryRun = !modrinthToken.isPresent() || !curseforgeToken.isPresent()
 

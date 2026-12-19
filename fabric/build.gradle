@@ -144,7 +144,7 @@ publishMods {
     modLoaders.add('fabric')
     type = STABLE
     version = "${minecraft_version}-${project.version}-fabric"
-    displayName = "Overgeared ${project.version} (Fabric ${minecraft_version})"
+    displayName = "Overgeared ${minecraft_version}-${project.version} (Fabric)"
     changelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('')
     dryRun = !modrinthToken.isPresent() || !curseforgeToken.isPresent()
 
