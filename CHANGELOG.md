@@ -1,15 +1,14 @@
 ## Changes
 
-- Wooden tongs can be used as furnace fuel, burning as long as wooden tools.
-- The quality break system no longer applies to items with 1 durability or less; they break as normal.
-- New "Quality Attribute Bonuses" server config section, for servers that don't want forging quality to change
-  combat stats:
-    - `enableQualityAttributes`: turns the armor, damage and attack speed bonuses off entirely
-    - `qualityAttributeMultiplier`: scales every bonus (`0` removes them, `1` keeps them as they are)
-    - `qualityAttributeBlacklist`: attributes quality never changes, e.g. `minecraft:armor`
-  Item tooltips follow the server's settings.
+- Quality names now read "Made" instead of "Forged" in every language (e.g. "Perfectly Made", "Well Made").
+- Mob equipment (held items and worn armor) now rolls a quality when it drops, following `enableLootQuality` and
+  `enableMobDropQuality`.
 
 ## Fixes
 
-- Blocks that are also weapons or tools (e.g. Farmer's Delight's skillet) no longer reroll their quality every
-  time they are placed and broken. Loot no longer changes the quality of items that already have one.
+- Damaged loot and mob drops could show negative durability once their quality lowered max durability. The wear
+  is now scaled to the new max durability.
+- Repairing two items in the grindstone no longer multiplies their durability bonus again each time, which let
+  durability grow without limit.
+- NeoForge: fixed a crash when showing the tooltip of an item inside a recipe ingredient with AllTheLeaks installed
+  (e.g. in Thaumaturge's Thaumonomicon).
