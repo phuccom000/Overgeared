@@ -27,7 +27,6 @@ import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.stirdrem.overgeared.OvergearedMod;
 import net.stirdrem.overgeared.command.ModCommands;
-import net.stirdrem.overgeared.components.ModComponents;
 import net.stirdrem.overgeared.config.ServerConfig;
 import net.stirdrem.overgeared.event.ModEvents;
 import net.stirdrem.overgeared.event.ModItemInteractEvents;
@@ -136,9 +135,8 @@ public final class NeoForgeGameEvents {
                 event.addModifier(attribute, modifier, slot);
             }
         });
-        if (!net.stirdrem.overgeared.util.BrokenHelper.isBroken(stack)) {
-            stack.set(ModComponents.FORGING_QUALITY.get(), stack.get(ModComponents.FORGING_QUALITY.get()));
-        }
+        // Never write to the stack here: this runs for tooltips too, and some stacks are read-only
+        // (e.g. AllTheLeaks locks the stacks inside cached Ingredients).
     }
 
     // ---- Villagers ----

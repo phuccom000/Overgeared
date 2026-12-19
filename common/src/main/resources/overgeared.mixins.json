@@ -12,6 +12,7 @@
   "mixins": [
     "BrewingStandBlockEntityMixin",
     "ContainerCoolingMixin",
+    "GrindstoneMenuMixin",
     "InventoryCoolingMixin",
     "ItemEntityCoolingMixin",
     "ItemStackMixin",
