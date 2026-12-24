@@ -15,6 +15,7 @@ import net.stirdrem.overgeared.item.ToolTypeRegistry;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 public class BlueprintWanderingTrade implements VillagerTrades.ItemListing {
 
@@ -64,8 +65,11 @@ public class BlueprintWanderingTrade implements VillagerTrades.ItemListing {
         // ---------- EMERALD PRICE BY QUALITY ----------
         ItemCost emeraldCost = getEmeraldCostForQuality(quality);
 
+        // A cost can't exceed a stack (getCostA clamps to max stack size), so Masterwork's two
+        // stacks are split across both cost slots.
         return new MerchantOffer(
                 emeraldCost,
+                quality == ForgingQuality.MASTER ? Optional.of(new ItemCost(Items.EMERALD, 64)) : Optional.empty(),
                 result,
                 maxUses,
                 traderXp,
@@ -87,7 +91,7 @@ public class BlueprintWanderingTrade implements VillagerTrades.ItemListing {
 
     private ItemCost getEmeraldCostForQuality(ForgingQuality quality) {
         return switch (quality) {
-            case MASTER -> new ItemCost(Items.EMERALD, 128); // 2 stacks
+            case MASTER -> new ItemCost(Items.EMERALD, 64);  // + 64 as cost B = 2 stacks
             case PERFECT -> new ItemCost(Items.EMERALD, 64);  // 1 stack
             case EXPERT -> new ItemCost(Items.EMERALD, 32);  // half stack
             case POOR -> new ItemCost(Items.EMERALD, 8);
