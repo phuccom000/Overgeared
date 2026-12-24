@@ -21,6 +21,7 @@ import net.stirdrem.overgeared.util.ModTags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Random parts of trades that a data-driven villager trade can't express. Trades are plain JSON
@@ -118,9 +119,13 @@ public final class QualityWrappedTrade {
                     .withToolType(type.getId()));
         }
 
+        // A cost can't exceed a stack (getCostA clamps to max stack size), so Masterwork's two
+        // stacks are split across both cost slots.
         return new MerchantOffer(
                 blueprintCost(quality),
-                offer.getItemCostB(),
+                quality == ForgingQuality.MASTER
+                        ? Optional.of(new ItemCost(Items.EMERALD, 64))
+                        : offer.getItemCostB(),
                 result,
                 offer.getMaxUses(),
                 offer.getXp(),
@@ -137,7 +142,7 @@ public final class QualityWrappedTrade {
 
     private static ItemCost blueprintCost(ForgingQuality quality) {
         return switch (quality) {
-            case MASTER -> new ItemCost(Items.EMERALD, 128); // 2 stacks
+            case MASTER -> new ItemCost(Items.EMERALD, 64);  // + 64 as cost B = 2 stacks
             case PERFECT -> new ItemCost(Items.EMERALD, 64);  // 1 stack
             case EXPERT -> new ItemCost(Items.EMERALD, 32);  // half stack
             case POOR -> new ItemCost(Items.EMERALD, 8);
