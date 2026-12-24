@@ -1,6 +1,5 @@
 package net.stirdrem.overgeared.loot;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -130,7 +129,7 @@ public final class LootQuality {
      * their components through placing and breaking, and their drop passes through loot again.
      */
     public static boolean isEligibleItem(ItemStack stack) {
-        if (!stack.has(DataComponents.MAX_DAMAGE)) return false;
+        if (!stack.isDamageableItem() || stack.getMaxDamage() <= 1) return false;
         if (stack.has(ModComponents.FORGING_QUALITY.get())) return false;
 
         return !stack.is(ModTags.Items.QUALITY_BLACKLIST);
