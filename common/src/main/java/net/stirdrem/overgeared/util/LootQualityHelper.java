@@ -22,10 +22,11 @@ public final class LootQualityHelper {
         return config.ENABLE_LOOT_QUALITY() && config.ENABLE_MOB_DROP_QUALITY();
     }
 
-    /** Same eligibility as loot: anything damageable (weapons, tools, armor...) that isn't blacklisted. */
+    /** Damageable items above 1 durability (same rule as BrokenHelper) that aren't blacklisted. */
     public static boolean isEligible(ItemStack stack) {
         return !stack.isEmpty()
-                && stack.getItem().canBeDepleted()
+                && stack.isDamageableItem()
+                && stack.getMaxDamage() > 1
                 && !stack.is(ModTags.Items.QUALITY_BLACKLIST);
     }
 

@@ -1,6 +1,5 @@
 package net.stirdrem.overgeared.loot;
 
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -9,7 +8,6 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.stirdrem.overgeared.util.LootQualityHelper;
 import net.stirdrem.overgeared.Overgeared;
-import net.stirdrem.overgeared.util.ModTags;
 
 /**
  * Applied globally to every loot table via LootTableEvents.MODIFY (see ModLootModifiers) -
@@ -35,7 +33,7 @@ public class QualityLootFunction implements LootItemFunction {
     public ItemStack apply(ItemStack generated, LootContext context) {
         if (!Overgeared.getConfig().ENABLE_LOOT_QUALITY()) return generated;
         if (!Overgeared.getConfig().ENABLE_MOB_DROP_QUALITY() && isMobDrop(context)) return generated;
-        if (!isEligibleItem(generated)) return generated;
+        if (!LootQualityHelper.isEligible(generated)) return generated;
 
         LootQualityHelper.applyRolled(generated, context.getRandom());
         return generated;
@@ -44,14 +42,6 @@ public class QualityLootFunction implements LootItemFunction {
     /** Mob death loot tables are the only ones that carry a damage source. */
     private static boolean isMobDrop(LootContext context) {
         return context.hasParam(LootContextParams.DAMAGE_SOURCE);
-    }
-
-    private static boolean isEligibleItem(ItemStack stack) {
-        Item item = stack.getItem();
-
-        if (!item.canBeDepleted()) return false;
-
-        return !stack.is(ModTags.Items.QUALITY_BLACKLIST);
     }
 
     @Override
