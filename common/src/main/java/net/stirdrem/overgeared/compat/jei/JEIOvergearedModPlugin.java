@@ -15,10 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -194,7 +192,8 @@ public class JEIOvergearedModPlugin implements IModPlugin {
         if (ServerConfig.ENABLE_FLETCHING_RECIPES.get()) {
             registration.addRecipes(FletchingCategory.FLETCHING_RECIPE_TYPE,
                     unwrap(manager.getAllRecipesFor(ModRecipeTypes.FLETCHING.get())));
-            registration.addRecipes(FletchingCategory.FLETCHING_RECIPE_TYPE, generatePotionConversions());
+            registration.addRecipes(FletchingCategory.FLETCHING_RECIPE_TYPE,
+                    PotionFletchingDisplay.createAll(ServerConfig.UPGRADE_ARROW_POTION_TOGGLE.get()));
         }
     }
 
@@ -206,58 +205,6 @@ public class JEIOvergearedModPlugin implements IModPlugin {
         return list.stream()
                 .filter(r -> AnvilTier.fromDisplayName(r.getAnvilTier()) == tier)
                 .toList();
-    }
-
-    /**
-     * Display-only fletching entries for tipping arrows with potions (mirrors the EMI plugin):
-     * vanilla arrows always; iron/steel/diamond arrows only when UPGRADE_ARROW_POTION_TOGGLE is on.
-     */
-    private static List<FletchingRecipe> generatePotionConversions() {
-        List<Item> arrows = new ArrayList<>();
-        arrows.add(Items.ARROW);
-        if (ServerConfig.UPGRADE_ARROW_POTION_TOGGLE.get()) {
-            arrows.add(ModItems.IRON_UPGRADE_ARROW.get());
-            arrows.add(ModItems.STEEL_UPGRADE_ARROW.get());
-            arrows.add(ModItems.DIAMOND_UPGRADE_ARROW.get());
-        }
-
-        List<Holder.Reference<Potion>> potions = BuiltInRegistries.POTION.holders()
-                .filter(p -> !p.value().getEffects().isEmpty())
-                .toList();
-
-        List<FletchingRecipe> list = new ArrayList<>();
-        for (Item arrow : arrows) {
-            for (Holder<Potion> potion : potions) {
-                list.add(potionConversion(arrow, potion, false));
-                list.add(potionConversion(arrow, potion, true));
-            }
-        }
-        return list;
-    }
-
-    private static FletchingRecipe potionConversion(Item arrow, Holder<Potion> potion, boolean lingering) {
-        ItemStack potionStack = PotionContents.createItemStack(lingering ? Items.LINGERING_POTION : Items.POTION, potion);
-
-        ItemStack output;
-        if (arrow == Items.ARROW) {
-            output = new ItemStack(lingering ? ModItems.LINGERING_ARROW.get() : Items.TIPPED_ARROW);
-        } else {
-            output = new ItemStack(arrow);
-            if (lingering) output.set(ModComponents.LINGERING_STATUS.get(), true);
-        }
-        output.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
-
-        return new FletchingRecipe(
-                Ingredient.EMPTY,
-                Ingredient.of(arrow),
-                Ingredient.EMPTY,
-                Ingredient.of(potionStack),
-                output,
-                ItemStack.EMPTY,
-                ItemStack.EMPTY,
-                "Potion",
-                "LingeringPotion"
-        );
     }
 
     @Override

@@ -19,14 +19,12 @@ import net.stirdrem.overgeared.OvergearedMod;
 import net.stirdrem.overgeared.components.ModComponents;
 import net.stirdrem.overgeared.item.ModItems;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * EMI recipe entry for arrow and potion conversion in the fletching table (Path 1).
- *   - Arrow in the TIP slot, shaft and feather empty, potion in potion slot
- *   - One entry per: arrow type × potion × variant (TIPPED / LINGERING)
- *   - Includes vanilla arrow (→ tipped_arrow / lingering_arrow)
- *   - Includes upgrade arrows (iron/steel/diamond → same item + POTION_CONTENTS)
+ * EMI entry for tipping an arrow with potions in the fletching table: one entry per arrow type and
+ * variant (TIPPED / LINGERING) that cycles through every potion, with the matching arrow as output.
  */
 public class PotionFletchingEmiRecipe implements EmiRecipe {
 
@@ -35,47 +33,40 @@ public class PotionFletchingEmiRecipe implements EmiRecipe {
     private static final int SLOT_SIZE = 18;
 
     private final ResourceLocation id;
-    private final List<EmiIngredient> inputs;
+    private final EmiStack arrow;
+    private final List<EmiStack> potions;
     private final List<EmiStack> outputs;
+    private final List<EmiIngredient> inputs;
+    // Generated slots sharing this seed draw the same index, keeping potion and output in step
+    private final int unique;
 
-    public PotionFletchingEmiRecipe(Item arrowItem, Holder<Potion> potion,
-                                    ResourceLocation potionKey, Variant variant) {
+    public PotionFletchingEmiRecipe(Item arrowItem, List<? extends Holder<Potion>> potionTypes, Variant variant) {
         String arrowPath = arrowItem.builtInRegistryHolder().key().location().getPath();
-        this.id = OvergearedMod.loc("fletching/" + variant.name().toLowerCase()
-                + "_conv/" + arrowPath + "/" + potionKey.getPath());
+        this.id = OvergearedMod.loc("fletching/" + variant.name().toLowerCase() + "_conv/" + arrowPath);
+        this.unique = id.hashCode();
+        this.arrow = EmiStack.of(arrowItem);
 
-        // Input: 1x base arrow (goes in tip slot)
-        ItemStack arrowInput = new ItemStack(arrowItem, 1);
-
-        // Input: specific potion
-        Item potionItem = variant == Variant.TIPPED ? Items.POTION : Items.LINGERING_POTION;
-        ItemStack potionStack = PotionContents.createItemStack(potionItem, potion);
-
-        this.inputs = List.of(EmiStack.of(arrowInput), EmiStack.of(potionStack));
-
-        // Output depends on arrow type and variant
-        PotionContents contents = potionStack.get(DataComponents.POTION_CONTENTS);
-        ItemStack output;
-
-        if (arrowItem == Items.ARROW) {
-            // Vanilla arrow → tipped_arrow or lingering_arrow (different items)
-            if (variant == Variant.TIPPED) {
-                output = new ItemStack(Items.TIPPED_ARROW, 1);
-            } else {
-                output = new ItemStack(ModItems.LINGERING_ARROW.get(), 1);
-            }
-        } else {
-            // Upgrade arrow → same item with potion contents
-            output = new ItemStack(arrowItem, 1);
-            if (variant == Variant.LINGERING) {
-                output.set(ModComponents.LINGERING_STATUS.get(), true);
-            }
+        boolean lingering = variant == Variant.LINGERING;
+        Item potionItem = lingering ? Items.LINGERING_POTION : Items.POTION;
+        this.potions = new ArrayList<>(potionTypes.size());
+        this.outputs = new ArrayList<>(potionTypes.size());
+        for (Holder<Potion> potion : potionTypes) {
+            potions.add(EmiStack.of(PotionContents.createItemStack(potionItem, potion)));
+            outputs.add(EmiStack.of(tippedArrow(arrowItem, potion, lingering)).comparison(Comparison.compareComponents()));
         }
-        if (contents != null) output.set(DataComponents.POTION_CONTENTS, contents);
+        this.inputs = List.of(arrow, EmiIngredient.of(potions));
+    }
 
-        // only shows THIS recipe, not all tipped/lingering recipes for this arrow.
-        EmiStack outputStack = EmiStack.of(output).comparison(Comparison.compareComponents());
-        this.outputs = List.of(outputStack);
+    private static ItemStack tippedArrow(Item arrowItem, Holder<Potion> potion, boolean lingering) {
+        ItemStack output;
+        if (arrowItem == Items.ARROW) {
+            output = new ItemStack(lingering ? ModItems.LINGERING_ARROW.get() : Items.TIPPED_ARROW);
+        } else {
+            output = new ItemStack(arrowItem);
+            if (lingering) output.set(ModComponents.LINGERING_STATUS.get(), true);
+        }
+        output.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
+        return output;
     }
 
     @Override
@@ -113,19 +104,17 @@ public class PotionFletchingEmiRecipe implements EmiRecipe {
         int offsetX = 4;
         int offsetY = 4;
 
-        // Arrow in shaft slot (middle) for aesthetics, tip and feather empty
-        widgets.addSlot(EmiStack.EMPTY,  offsetX + 36, offsetY);
-        widgets.addSlot(inputs.get(0),   offsetX + 18, offsetY + SLOT_SIZE);
-        widgets.addSlot(EmiStack.EMPTY,  offsetX,      offsetY + SLOT_SIZE * 2);
+        widgets.addSlot(EmiStack.EMPTY, offsetX + 36, offsetY);
+        widgets.addSlot(arrow, offsetX + 18, offsetY + SLOT_SIZE);
+        widgets.addSlot(EmiStack.EMPTY, offsetX, offsetY + SLOT_SIZE * 2);
 
-        // Potion in potion slot (bottom-right)
-        widgets.addSlot(inputs.get(1), offsetX + 36, offsetY + SLOT_SIZE * 2);
+        widgets.addGeneratedSlot(r -> potions.get(r.nextInt(potions.size())), unique,
+                offsetX + 36, offsetY + SLOT_SIZE * 2);
 
-        // Arrow
         widgets.addTexture(EmiTexture.EMPTY_ARROW, offsetX + 54, offsetY + SLOT_SIZE);
 
-        // Output
-        widgets.addSlot(outputs.getFirst(), offsetX + 82, offsetY + SLOT_SIZE - 4)
+        widgets.addGeneratedSlot(r -> outputs.get(r.nextInt(outputs.size())), unique,
+                        offsetX + 82, offsetY + SLOT_SIZE - 4)
                 .large(true).recipeContext(this);
     }
 }

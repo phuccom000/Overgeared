@@ -220,9 +220,8 @@ public class OvergearedEmiPlugin implements EmiPlugin {
             registry.addRecipe(new FletchingEmiRecipe(holder));
         }
 
-        // Register per-potion tipped/lingering entries for each arrow type.
-        // Vanilla arrow: arrow → tipped_arrow / lingering_arrow (always shown).
-        // Upgrade arrows (iron/steel/diamond): only when UPGRADE_ARROW_POTION_TOGGLE is enabled.
+        // One tipped and one lingering entry per arrow type, each cycling through every potion.
+        // Upgrade arrows (iron/steel/diamond) only when UPGRADE_ARROW_POTION_TOGGLE is enabled.
         List<Item> arrowItems = new ArrayList<>();
         arrowItems.add(Items.ARROW); // vanilla always included
         if (ServerConfig.UPGRADE_ARROW_POTION_TOGGLE.get()) {
@@ -230,15 +229,15 @@ public class OvergearedEmiPlugin implements EmiPlugin {
             arrowItems.add(ModItems.STEEL_UPGRADE_ARROW.get());
             arrowItems.add(ModItems.DIAMOND_UPGRADE_ARROW.get());
         }
-        for (Item arrowItem : arrowItems) {
-            for (Holder<Potion> potionHolder : BuiltInRegistries.POTION.holders().toList()) {
-                if (potionHolder.value().getEffects().isEmpty()) continue;
-                ResourceLocation potionKey = BuiltInRegistries.POTION.getKey(potionHolder.value());
-                if (potionKey == null) continue;
+        List<Holder.Reference<Potion>> potionTypes = BuiltInRegistries.POTION.holders()
+                .filter(p -> !p.value().getEffects().isEmpty())
+                .toList();
+        if (!potionTypes.isEmpty()) {
+            for (Item arrowItem : arrowItems) {
                 registry.addRecipe(new PotionFletchingEmiRecipe(
-                        arrowItem, potionHolder, potionKey, PotionFletchingEmiRecipe.Variant.TIPPED));
+                        arrowItem, potionTypes, PotionFletchingEmiRecipe.Variant.TIPPED));
                 registry.addRecipe(new PotionFletchingEmiRecipe(
-                        arrowItem, potionHolder, potionKey, PotionFletchingEmiRecipe.Variant.LINGERING));
+                        arrowItem, potionTypes, PotionFletchingEmiRecipe.Variant.LINGERING));
             }
         }
 
