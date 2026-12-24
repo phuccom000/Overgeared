@@ -47,9 +47,11 @@ public class BlueprintWanderingTrade implements VillagerTrades.ItemListing {
         // ---------- EMERALD PRICE BY QUALITY ----------
         ItemStack emeraldCost = getEmeraldCostForQuality(quality);
 
+        // A cost can't exceed a stack (getCostA clamps to max stack size), so Masterwork's two
+        // stacks are split across both cost slots.
         return new MerchantOffer(
                 emeraldCost,          // Cost A (emeralds)
-                ItemStack.EMPTY,      // Cost B
+                quality == ForgingQuality.MASTER ? new ItemStack(Items.EMERALD, 64) : ItemStack.EMPTY, // Cost B
                 result,               // Result
                 maxUses,
                 traderXp,
@@ -71,7 +73,7 @@ public class BlueprintWanderingTrade implements VillagerTrades.ItemListing {
 
     private ItemStack getEmeraldCostForQuality(ForgingQuality quality) {
         return switch (quality) {
-            case MASTER -> new ItemStack(Items.EMERALD, 128); // 2 stacks
+            case MASTER -> new ItemStack(Items.EMERALD, 64);  // + 64 as cost B = 2 stacks
             case PERFECT -> new ItemStack(Items.EMERALD, 64);  // 1 stack
             case EXPERT -> new ItemStack(Items.EMERALD, 32);  // half stack
             case WELL -> new ItemStack(Items.EMERALD, 16);
