@@ -12,14 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.stirdrem.overgeared.AnvilTier;
 import net.stirdrem.overgeared.Overgeared;
 import net.stirdrem.overgeared.block.ModBlocks;
@@ -187,12 +184,8 @@ public class JEIOvergearedModPlugin implements IModPlugin {
 
             registration.addRecipes(FletchingCategory.FLETCHING_RECIPE_TYPE, base);
 
-            if (Overgeared.getConfig().UPGRADE_ARROW_POTION_TOGGLE()) {
-                registration.addRecipes(
-                        FletchingCategory.FLETCHING_RECIPE_TYPE,
-                        generatePotionConversions()
-                );
-            }
+            registration.addRecipes(FletchingCategory.FLETCHING_RECIPE_TYPE,
+                    PotionFletchingDisplay.createAll(Overgeared.getConfig().UPGRADE_ARROW_POTION_TOGGLE()));
         }
     }
 
@@ -223,64 +216,6 @@ public class JEIOvergearedModPlugin implements IModPlugin {
                 output,
                 Overgeared.id("dragon_breath_brewing")
         ));
-    }
-
-    // ----------------------------
-    // POTION CONVERSION (FIXED + SAFE)
-    // ----------------------------
-    private List<FletchingRecipe> generatePotionConversions() {
-
-        List<FletchingRecipe> list = new ArrayList<>();
-
-        ItemStack[] arrows = {
-                new ItemStack(Items.ARROW),
-                new ItemStack(ModItems.IRON_UPGRADE_ARROW.get()),
-                new ItemStack(ModItems.STEEL_UPGRADE_ARROW.get()),
-                new ItemStack(ModItems.DIAMOND_UPGRADE_ARROW.get())
-        };
-
-        List<Potion> potions = ForgeRegistries.POTIONS.getValues().stream()
-                .filter(p -> p != Potions.EMPTY)
-                .toList();
-
-        int id = 0;
-
-        for (ItemStack arrow : arrows) {
-            for (Potion potion : potions) {
-
-                ItemStack potionStack = PotionUtils.setPotion(
-                        new ItemStack(Items.POTION),
-                        potion
-                ).copy();
-
-                ItemStack output;
-
-                if (arrow.is(Items.ARROW)) {
-                    output = PotionUtils.setPotion(
-                            new ItemStack(Items.TIPPED_ARROW),
-                            potion
-                    );
-                } else {
-                    output = arrow.copy();
-                    PotionUtils.setPotion(output, potion);
-                }
-
-                list.add(new FletchingRecipe(
-                        Overgeared.id("potion_conv_" + (id++)),
-                        Ingredient.EMPTY,
-                        Ingredient.of(arrow),
-                        Ingredient.EMPTY,
-                        Ingredient.of(potionStack),
-                        output,
-                        ItemStack.EMPTY,
-                        ItemStack.EMPTY,
-                        "Potion",
-                        "LingeringPotion"
-                ));
-            }
-        }
-
-        return list;
     }
 
     // ----------------------------

@@ -2,6 +2,7 @@ package net.stirdrem.overgeared.compat.jei;
 
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -60,12 +61,17 @@ public class FletchingCategory implements IRecipeCategory<FletchingRecipe> {
         builder.addSlot(RecipeIngredientRole.INPUT, 37, 1).addIngredients(recipe.getTip());
         builder.addSlot(RecipeIngredientRole.INPUT, 19, 19).addIngredients(recipe.getShaft());
         builder.addSlot(RecipeIngredientRole.INPUT, 1, 37).addIngredients(recipe.getFeather());
+        if (recipe instanceof PotionFletchingDisplay display) {
+            IRecipeSlotBuilder potion = builder.addSlot(RecipeIngredientRole.INPUT, 63, 37)
+                    .addItemStacks(display.getPotions());
+            IRecipeSlotBuilder result = builder.addSlot(RecipeIngredientRole.OUTPUT, 97, 19)
+                    .addItemStacks(display.getResults());
+            builder.createFocusLink(potion, result);
+            return;
+        }
+
         builder.addSlot(RecipeIngredientRole.INPUT, 63, 37).addIngredients(recipe.getPotion());
-
-
-        // If no focus (viewing all recipes), show the default output
         builder.addSlot(RecipeIngredientRole.OUTPUT, 97, 19)
                 .addItemStack(recipe.getDefaultResult());
-
     }
 }
