@@ -5,8 +5,6 @@ import net.minecraft.world.item.*;
 import net.stirdrem.overgeared.compat.vanillabackport.SteelSpearFactory;
 import net.stirdrem.overgeared.compat.vanillabackport.VanillaBackportCompat;
 import net.stirdrem.overgeared.entity.ArrowTier;
-import net.stirdrem.overgeared.item.armor.CopperHelmet;
-import net.stirdrem.overgeared.item.armor.CopperLeggings;
 import net.stirdrem.overgeared.item.custom.*;
 import net.stirdrem.overgeared.platform.Services;
 import net.stirdrem.overgeared.registry.RegistrationProvider;
@@ -210,11 +208,11 @@ public class ModItems {
             () -> new ArmorItem(ModArmorMaterials.STEEL, ArmorItem.Type.BOOTS, new Item.Properties()));
 
     public static final RegistryEntry<Item> COPPER_HELMET = ITEMS.register("copper_helmet",
-            () -> new CopperHelmet(ModArmorMaterials.COPPER, ArmorItem.Type.HELMET, new Item.Properties()));
+            () -> Services.PLATFORM.createCopperArmor(ModArmorMaterials.COPPER, ArmorItem.Type.HELMET, new Item.Properties()));
     public static final RegistryEntry<Item> COPPER_CHESTPLATE = ITEMS.register("copper_chestplate",
             () -> new ArmorItem(ModArmorMaterials.COPPER, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
     public static final RegistryEntry<Item> COPPER_LEGGINGS = ITEMS.register("copper_leggings",
-            () -> new CopperLeggings(ModArmorMaterials.COPPER, ArmorItem.Type.LEGGINGS, new Item.Properties()));
+            () -> Services.PLATFORM.createCopperArmor(ModArmorMaterials.COPPER, ArmorItem.Type.LEGGINGS, new Item.Properties()));
     public static final RegistryEntry<Item> COPPER_BOOTS = ITEMS.register("copper_boots",
             () -> new ArmorItem(ModArmorMaterials.COPPER, ArmorItem.Type.BOOTS, new Item.Properties()));
 

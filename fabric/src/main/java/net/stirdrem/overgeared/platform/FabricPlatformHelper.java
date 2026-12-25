@@ -1,5 +1,9 @@
 package net.stirdrem.overgeared.platform;
 
+import net.stirdrem.overgeared.item.armor.CopperLeggings;
+import net.stirdrem.overgeared.item.armor.CopperHelmet;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorItem;
 import net.stirdrem.overgeared.config.ClientConfig;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Tier;
@@ -158,6 +162,13 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public Item createTongs(Tier tier, int attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
         return new Tongs(tier, attackDamageModifier, attackSpeedModifier, properties);
+    }
+
+    @Override
+    public Item createCopperArmor(ArmorMaterial material, ArmorItem.Type type, Item.Properties properties) {
+        return type == ArmorItem.Type.HELMET
+                ? new CopperHelmet(material, type, properties)
+                : new CopperLeggings(material, type, properties);
     }
 
     public record SimpleTier(int level, int uses, float speed, float attackDamageBonus, int enchantability,

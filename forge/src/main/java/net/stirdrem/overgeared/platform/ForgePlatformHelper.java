@@ -1,5 +1,9 @@
 package net.stirdrem.overgeared.platform;
 
+import net.stirdrem.overgeared.item.armor.ForgeCopperLeggings;
+import net.stirdrem.overgeared.item.armor.ForgeCopperHelmet;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorItem;
 import net.stirdrem.overgeared.config.ClientConfig;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -147,6 +151,13 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public Item createTongs(Tier tier, int attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
         return new ForgeTongs(tier, attackDamageModifier, attackSpeedModifier, properties);
+    }
+
+    @Override
+    public Item createCopperArmor(ArmorMaterial material, ArmorItem.Type type, Item.Properties properties) {
+        return type == ArmorItem.Type.HELMET
+                ? new ForgeCopperHelmet(material, type, properties)
+                : new ForgeCopperLeggings(material, type, properties);
     }
 
     @Override

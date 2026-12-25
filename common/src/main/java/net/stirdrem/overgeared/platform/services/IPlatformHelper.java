@@ -1,5 +1,7 @@
 package net.stirdrem.overgeared.platform.services;
 
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -120,6 +122,9 @@ public interface IPlatformHelper {
 
     /** Creates a tongs item; Forge adds its tool-action override. */
     Item createTongs(Tier tier, int attackDamageModifier, float attackSpeedModifier, Item.Properties properties);
+
+    /** Creates a copper helmet or leggings item; Forge's version supplies the custom armor model. */
+    Item createCopperArmor(ArmorMaterial material, ArmorItem.Type type, Item.Properties properties);
 
     /** Client config: whether the smithing anvil screen shows the recipe book button. */
     boolean isAnvilRecipeBookEnabled();
