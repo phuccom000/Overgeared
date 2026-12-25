@@ -27,17 +27,26 @@ public class ForgeCopperLeggings extends CopperLeggings {
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
+            // Built once and reused: Forge copies the wearer's pose onto it before every render
+            private HumanoidModel<?> model;
+
             @Override
             public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
+                if (model == null) model = createModel();
+                return model;
+            }
+
+            private HumanoidModel<?> createModel() {
+                ForgeCopperLeggingsModel<?> legs = new ForgeCopperLeggingsModel<>(
+                        Minecraft.getInstance().getEntityModels().bakeLayer(ForgeCopperLeggingsModel.LAYER_LOCATION));
                 Map<String, ModelPart> parts = new HashMap<>();
                 parts.put("head", new ModelPart(Collections.emptyList(), Collections.emptyMap()));
                 parts.put("hat", new ModelPart(Collections.emptyList(), Collections.emptyMap()));
-                parts.put("body", new ForgeCopperLeggingsModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ForgeCopperLeggingsModel.LAYER_LOCATION)).Body);
+                parts.put("body", legs.Body);
                 parts.put("right_arm", new ModelPart(Collections.emptyList(), Collections.emptyMap()));
                 parts.put("left_arm", new ModelPart(Collections.emptyList(), Collections.emptyMap()));
-                parts.put("right_leg", new ForgeCopperLeggingsModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ForgeCopperLeggingsModel.LAYER_LOCATION)).RightLeg);
-                parts.put("left_leg", new ForgeCopperLeggingsModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ForgeCopperLeggingsModel.LAYER_LOCATION)).LeftLeg);
-
+                parts.put("right_leg", legs.RightLeg);
+                parts.put("left_leg", legs.LeftLeg);
                 return new HumanoidModel<>(new ModelPart(Collections.emptyList(), parts));
             }
         });

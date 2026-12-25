@@ -24,9 +24,16 @@ public class ForgeCopperHelmet extends CopperHelmet {
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
+            // Built once and reused: Forge copies the wearer's pose onto it before every render
+            private HumanoidModel<?> model;
+
             @Override
             public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-                return ArmorModelHelper.withPart("head", new ForgeCopperHelmetModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ForgeCopperHelmetModel.LAYER_LOCATION)).Head);
+                if (model == null) {
+                    model = ArmorModelHelper.withPart("head", new ForgeCopperHelmetModel<>(
+                            Minecraft.getInstance().getEntityModels().bakeLayer(ForgeCopperHelmetModel.LAYER_LOCATION)).Head);
+                }
+                return model;
             }
         });
     }
