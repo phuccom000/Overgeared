@@ -248,6 +248,8 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BlockEntity imple
             resultTag.putBoolean("Heated", true);
         }
 
+        boolean failed = false;
+
         // Quality & minigame resolution
         if (Overgeared.getConfig().ENABLE_MINIGAME()
                 && (recipe.hasQuality() || recipe.needsMinigame())) {
@@ -293,13 +295,19 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BlockEntity imple
                 }
                 if (!failedResult.isEmpty() & rollFailure(quality)) {
                     result = failedResult.copy();
+                    failed = true;
                 }
             }
         }
-        if (!resultTag.isEmpty())
-            result.setTag(resultTag);
 
-        transferIngredientNBT(result, recipe);
+        // The failed result keeps only its own data: resultTag holds the intended result's tags (its Damage,
+        // quality, creator...), and ingredient NBT is meant for that result too
+        if (!failed) {
+            if (!resultTag.isEmpty())
+                result.setTag(resultTag);
+
+            transferIngredientNBT(result, recipe);
+        }
 
 
         for (int i = 0; i < 9; i++) {
