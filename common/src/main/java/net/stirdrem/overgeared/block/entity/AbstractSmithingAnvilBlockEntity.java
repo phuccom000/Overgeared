@@ -790,6 +790,14 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BlockEntity imple
         if (quality == null) {
             return ForgingQuality.POOR.getDisplayName(); // Default quality
         }
+        // A recipe that names blueprint types reaches only Well without a blueprint, as on a blueprint anvil
+        ForgingQuality q = ForgingQuality.fromString(quality);
+        Optional<ForgingRecipe> recipe = getCurrentRecipe();
+        if (q != null && q != ForgingQuality.NONE && q.ordinal() > ForgingQuality.WELL.ordinal()
+                && Overgeared.getConfig().ENABLE_BLUEPRINT_FORGING()
+                && recipe.isPresent() && !recipe.get().getBlueprintTypes().isEmpty()) {
+            return ForgingQuality.WELL.getDisplayName();
+        }
         if (quality.equals(ForgingQuality.PERFECT.getDisplayName())) {
             Random random = new Random();
 
