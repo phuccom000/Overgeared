@@ -65,13 +65,27 @@ public final class OvergearedClient {
                 });
     }
 
+    // Built on first render and reused: both loaders copy the wearer's pose onto them before every render,
+    // and the layers are built in code, not loaded from resources, so a reload can't change them
+    private static HumanoidModel<?> copperHelmetModel;
+    private static HumanoidModel<?> copperLeggingsModel;
+
     /** Armor model drawn for the copper helmet. */
     public static HumanoidModel<?> copperHelmetModel() {
-        return ArmorModelHelper.withPart("head", new CopperHelmet<>(Minecraft.getInstance().getEntityModels().bakeLayer(CopperHelmet.LAYER_LOCATION)).Head);
+        if (copperHelmetModel == null) {
+            copperHelmetModel = ArmorModelHelper.withPart("head", new CopperHelmet<>(
+                    Minecraft.getInstance().getEntityModels().bakeLayer(CopperHelmet.LAYER_LOCATION)).Head);
+        }
+        return copperHelmetModel;
     }
 
     /** Armor model drawn for the copper leggings. */
     public static HumanoidModel<?> copperLeggingsModel() {
+        if (copperLeggingsModel == null) copperLeggingsModel = createCopperLeggingsModel();
+        return copperLeggingsModel;
+    }
+
+    private static HumanoidModel<?> createCopperLeggingsModel() {
         CopperLeggings<?> leggings = new CopperLeggings<>(Minecraft.getInstance().getEntityModels().bakeLayer(CopperLeggings.LAYER_LOCATION));
         Map<String, ModelPart> parts = new HashMap<>();
         parts.put("head", new ModelPart(Collections.emptyList(), Collections.emptyMap()));

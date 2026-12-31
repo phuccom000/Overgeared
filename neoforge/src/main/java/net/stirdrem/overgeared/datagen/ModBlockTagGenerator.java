@@ -31,6 +31,8 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
                         ModBlocks.CAST_FURNACE.get()
                 );
 
+        this.tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.DRAFTING_TABLE.get());
+
         // Mineable tag for the smithing hammer and tongs; intentionally empty so it exists.
         this.tag(ModTags.Blocks.SMITHING);
 

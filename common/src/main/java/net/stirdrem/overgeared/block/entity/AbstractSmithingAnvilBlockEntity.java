@@ -831,13 +831,20 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BaseSmithingAnvil
         }
 
         ForgingRecipe recipe = recipeOptional.get();
-        if (!recipe.getBlueprintTypes().isEmpty()) {
-            if (!recipe.getQualityDifficulty().equals(ForgingQuality.NONE))
-                return recipe.getQualityDifficulty();
-            else
-                return qualityFromBlueprint();
-        } else
-            return recipe.getQualityDifficulty();
+        ForgingQuality floor = recipe.getQualityDifficulty();
+        if (recipe.getBlueprintTypes().isEmpty()) {
+            return floor;
+        }
+
+        // quality_difficulty is a minimum: a higher blueprint takes over the difficulty
+        ForgingQuality blueprintQuality = qualityFromBlueprint();
+        if (floor == ForgingQuality.NONE) {
+            return blueprintQuality;
+        }
+        if (blueprintQuality == ForgingQuality.NONE || blueprintQuality.ordinal() < floor.ordinal()) {
+            return floor;
+        }
+        return blueprintQuality;
     }
 
     @Override
@@ -854,8 +861,6 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BaseSmithingAnvil
 
         ForgingRecipe recipe = recipeOptional.get();
         if (!recipe.getBlueprintTypes().isEmpty()) {
-            if (!recipe.getQualityDifficulty().equals(ForgingQuality.NONE))
-                return recipe.getQualityDifficulty();
             ItemStack blueprint = this.itemHandler.getStackInSlot(BLUEPRINT_SLOT);
 
             // Quality tiers in order
