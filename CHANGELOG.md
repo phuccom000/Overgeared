@@ -1,14 +1,12 @@
 ## Changes
 
-- Quality names now read "Made" instead of "Forged" in every language (e.g. "Perfectly Made", "Well Made").
-- Mob equipment (held items and worn armor) now rolls a quality when it drops, following `enableLootQuality` and
-  `enableMobDropQuality`.
+- On forging recipes that list blueprint types, `quality_difficulty` is now a minimum minigame difficulty instead of
+  a fixed one. A blueprint above that difficulty sets the minigame difficulty; a lower blueprint, or none, uses the
+  recipe's value.
+- Iron, copper and steel plates can be crafted back into 9 nuggets.
+- Forging a steel ingot now gives 1 steel plate instead of 3, the same as iron and copper plates.
 
 ## Fixes
 
-- Damaged loot and mob drops could show negative durability once their quality lowered max durability. The wear
-  is now scaled to the new max durability.
-- Repairing two items in the grindstone no longer multiplies their durability bonus again each time, which let
-  durability grow without limit.
-- NeoForge: fixed a crash when showing the tooltip of an item inside a recipe ingredient with AllTheLeaks installed
-  (e.g. in Thaumaturge's Thaumonomicon).
+- The Quark stone tool recipe overrides now load only when Quark is installed. Without Quark they showed up as
+  duplicate stone tool recipes in recipe viewers.

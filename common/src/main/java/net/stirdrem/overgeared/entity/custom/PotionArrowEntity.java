@@ -106,6 +106,8 @@ public abstract class PotionArrowEntity extends AbstractArrow {
         }
         cloud.setRadius(3.0F);
         cloud.setRadiusOnUse(-0.5F);
+        // Set explicitly: newer versions default to an infinite (-1) duration, which made the radius grow
+        cloud.setDuration(600);
         cloud.setWaitTime(10);
         cloud.setRadiusPerTick(-cloud.getRadius() / cloud.getDuration());
 
