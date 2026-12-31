@@ -36,6 +36,11 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.ANVILS.entrySet().stream().filter(e -> !e.getKey().isStone()).map(e -> e.getValue().get()).toArray(Block[]::new));
 
         /*
+         * Axe mineable
+         */
+        getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.DRAFTING_TABLE.get());
+
+        /*
          * Smithing anvils
          */
         getOrCreateTagBuilder(ModTags.Blocks.SMITHING_ANVIL)

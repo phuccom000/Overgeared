@@ -56,6 +56,12 @@ public class SmithingAnvilBlockEntity extends AbstractSmithingAnvilBlockEntity {
     }
 
     @Override
+    protected boolean blueprintSetsDifficulty() {
+        // Without a blueprint slot, blueprintQuality() is a stand-in, not a real blueprint
+        return Overgeared.getConfig().ENABLE_BLUEPRINT_FORGING() && anvilTier.hasBlueprint();
+    }
+
+    @Override
     public boolean hasRecipe() {
         return anvilTier.hasBlueprint() ? super.hasRecipeWithBlueprint() : super.hasRecipe();
     }

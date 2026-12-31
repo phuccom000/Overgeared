@@ -1,8 +1,13 @@
 ## Changes
 
-- Quality names now read "Made" instead of "Forged" in every language (e.g. "Perfectly Made", "Well Made").
+- On forging recipes that list blueprint types, `quality_difficulty` is now a minimum minigame difficulty instead of
+  a fixed one. A blueprint above that difficulty sets the minigame difficulty; a lower blueprint, or none, uses the
+  recipe's value.
+- The drafting table now breaks faster with an axe.
+- Iron, copper and steel plates can be crafted back into 9 nuggets.
 
 ## Fixes
 
-- Damaged loot and mob drops could show negative durability once their quality lowered max durability. The wear
-  is now scaled to the new max durability.
+- With Vanilla Backport installed, the copper armor, copper tool and diamond spear crafting recipes that Overgeared
+  replaces are now removed outright. They were replaced with extra repair recipes, which made recipe viewers list
+  the crafting repair recipe many times for every damageable item.

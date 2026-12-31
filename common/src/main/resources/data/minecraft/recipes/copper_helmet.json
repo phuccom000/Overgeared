@@ -1,18 +1,27 @@
 {
-  "type": "minecraft:crafting_special_repairitem",
-  "category": "misc",
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:barrier"
+    }
+  ],
+  "result": {
+    "item": "minecraft:barrier"
+  },
   "conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "vanillabackport"
+      "type": "forge:false"
     }
   ],
   "fabric:load_conditions": [
     {
-      "condition": "fabric:all_mods_loaded",
-      "values": [
-        "vanillabackport"
-      ]
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "minecraft"
+        ]
+      }
     }
   ]
 }

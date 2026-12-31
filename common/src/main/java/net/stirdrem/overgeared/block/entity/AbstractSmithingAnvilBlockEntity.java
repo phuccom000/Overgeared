@@ -847,11 +847,32 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BlockEntity imple
         }
 
         ForgingRecipe recipe = recipeOptional.get();
-        if (!recipe.getBlueprintTypes().isEmpty()) {
-            if (!recipe.getQualityDifficulty().equals(ForgingQuality.NONE))
-                return recipe.getQualityDifficulty().getDisplayName();
-            else return blueprintQuality();
-        } else return recipe.getQualityDifficulty().getDisplayName();
+        ForgingQuality floor = recipe.getQualityDifficulty();
+        if (recipe.getBlueprintTypes().isEmpty()) {
+            return floor.getDisplayName();
+        }
+
+        String blueprint = blueprintQuality();
+        if (floor == ForgingQuality.NONE) {
+            return blueprint;
+        }
+        if (!blueprintSetsDifficulty()) {
+            return floor.getDisplayName();
+        }
+
+        // quality_difficulty is a minimum: a higher blueprint takes over the difficulty
+        ForgingQuality blueprintQuality = ForgingQuality.fromString(blueprint);
+        if (blueprintQuality == ForgingQuality.NONE || blueprintQuality.ordinal() < floor.ordinal()) {
+            return floor.getDisplayName();
+        }
+        return blueprintQuality.getDisplayName();
+    }
+
+    /**
+     * Whether the blueprint slot's quality can raise the minigame difficulty above a recipe's quality_difficulty.
+     */
+    protected boolean blueprintSetsDifficulty() {
+        return true;
     }
 
     public String blueprintQuality() {
@@ -867,8 +888,6 @@ public abstract class AbstractSmithingAnvilBlockEntity extends BlockEntity imple
 
         ForgingRecipe recipe = recipeOptional.get();
         if (!recipe.getBlueprintTypes().isEmpty()) {
-            if (!recipe.getQualityDifficulty().equals(ForgingQuality.NONE))
-                return recipe.getQualityDifficulty().getDisplayName();
             ItemStack blueprint = this.itemHandler.getStackInSlot(BLUEPRINT_SLOT);
 
             // Quality tiers in order
